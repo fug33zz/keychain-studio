@@ -23,6 +23,8 @@ web_app/
 ├── pyproject.toml       Package, dependency, test, and lint configuration
 ├── requirements.txt     Pinned compatibility install list
 ├── run_local.bat
+├── CONTRIBUTING.md
+├── SECURITY.md
 └── .env.example
 ```
 

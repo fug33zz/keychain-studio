@@ -1,21 +1,18 @@
 from __future__ import annotations
 
-import json
 import uuid
-from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from .config import load_settings
 from .engine import analyse_image, create_export
 from .models import ExportSettings
 
 
-APP_ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = APP_ROOT / "data"
-STATIC_ROOT = APP_ROOT / "static"
-DATA_ROOT.mkdir(parents=True, exist_ok=True)
+settings = load_settings()
+settings.data_root.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Keychain Studio", version="0.1.0")
 
@@ -25,7 +22,7 @@ def project_path(project_id: str) -> Path:
         parsed = uuid.UUID(project_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail="Project not found") from exc
-    path = DATA_ROOT / str(parsed)
+    path = settings.data_root / str(parsed)
     if not path.is_dir():
         raise HTTPException(status_code=404, detail="Project not found")
     return path
@@ -41,10 +38,10 @@ async def analyse(file: UploadFile = File(...), colour_count: int = Form(5)) -> 
     if not 2 <= colour_count <= 8:
         raise HTTPException(status_code=422, detail="Colour count must be between 2 and 8")
     payload = await file.read()
-    if len(payload) > 15 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Image must be 15 MB or smaller")
+    if len(payload) > settings.max_upload_bytes:
+        raise HTTPException(status_code=413, detail="Image exceeds the configured upload limit")
     project_id = str(uuid.uuid4())
-    path = DATA_ROOT / project_id
+    path = settings.data_root / project_id
     try:
         metadata = analyse_image(payload, colour_count, path)
     except ValueError as exc:
@@ -74,4 +71,4 @@ def export_project(project_id: str, settings: ExportSettings) -> FileResponse:
     return FileResponse(archive, media_type="application/zip", filename="keychain_export.zip")
 
 
-app.mount("/", StaticFiles(directory=STATIC_ROOT, html=True), name="static")
+app.mount("/", StaticFiles(directory=settings.static_root, html=True), name="static")
