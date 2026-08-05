@@ -2,7 +2,11 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw
 
-from app.engine import analyse_image, create_export
+import numpy as np
+from shapely.geometry import box
+from shapely.ops import unary_union
+
+from app.engine import analyse_image, apply_edge_rim, create_export
 from app.models import ExportSettings, PaletteColour
 
 
@@ -38,3 +42,16 @@ def test_engine_exports_valid_multibody_package(tmp_path) -> None:
     assert summary["overlap_area_mm2"] == 0
     assert summary["gap_area_mm2"] == 0
     assert (project / "export/KEYCHAIN_FACE_DOWN.3mf").is_file()
+
+
+def test_edge_rim_prevents_other_colours_reaching_the_exterior() -> None:
+    coverage = {
+        1: box(0, 0, 5, 10),
+        2: box(5, 0, 10, 10),
+    }
+    adjusted, rim = apply_edge_rim(coverage, rim_colour_id=1, width_mm=1.0)
+    character = unary_union(list(coverage.values()))
+    exterior_band = character.difference(character.buffer(-0.99))
+    assert adjusted[2].intersection(exterior_band).area < 1e-8
+    assert abs(unary_union(list(adjusted.values())).area - character.area) < 1e-8
+    assert rim.area > 0

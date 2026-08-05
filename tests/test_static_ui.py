@@ -12,3 +12,5 @@ def test_upload_page_contains_pre_analysis_preview() -> None:
     assert 'id="upload-filename"' in html
     assert 'fileInput.addEventListener("change"' in javascript
     assert "showSelectedFile(fileInput.files[0])" in javascript
+    assert 'id="edge-border"' in html
+    assert "the same backing-colour perimeter wrap" in javascript

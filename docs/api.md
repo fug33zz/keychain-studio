@@ -23,6 +23,8 @@ Returns one of the allow-listed project preview files: `source.png`, `labels.png
 
 Accepts the palette and manufacturing configuration defined by `ExportSettings`. On success, returns a ZIP containing:
 
+`edge_border_mm` reserves a front perimeter rim for the selected lug/backing colour so internal artwork colours cannot show through the exterior sidewall.
+
 - one STL per colour body;
 - a backing STL;
 - `KEYCHAIN_FACE_DOWN.3mf`;

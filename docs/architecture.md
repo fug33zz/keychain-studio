@@ -54,6 +54,7 @@ The MVP stores projects locally. A hosted version must add expiry, deletion, quo
 - The backing begins behind the artwork.
 - The lug hole passes through all layers.
 - Colour bodies form a non-overlapping planar coverage.
+- A configurable front perimeter rim uses the backing/lug filament so the exterior sidewall has one consistent colour.
 - Exports fail when bodies are empty, non-watertight, overlapping, or incomplete.
 - A standards-based 3MF plus aligned STL fallback is produced.
 

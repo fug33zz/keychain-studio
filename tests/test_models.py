@@ -20,6 +20,7 @@ def test_export_defaults_are_manufacturing_safe() -> None:
     assert settings.backing_thickness_mm == 2.2
     assert settings.hole_diameter_mm == 5.0
     assert settings.lug_wall_mm == 3.0
+    assert settings.edge_border_mm == 0.8
 
 
 def test_invalid_colour_value_is_rejected() -> None:

@@ -169,6 +169,20 @@ def extrude(geometry, height: float, z0: float = 0.0) -> trimesh.Trimesh:
     return mesh
 
 
+def apply_edge_rim(coverage: dict[int, object], rim_colour_id: int, width_mm: float) -> tuple[dict[int, object], object]:
+    """Reserve a full-depth front perimeter rim for the backing colour."""
+    if rim_colour_id not in coverage:
+        raise ValueError("The selected edge colour is not present in the palette")
+    character = unary_union(list(coverage.values()))
+    inset = character.buffer(-width_mm, join_style="round")
+    edge_rim = character if inset.is_empty else character.difference(inset)
+    adjusted = {}
+    for label_id, geometry in coverage.items():
+        adjusted[label_id] = geometry.difference(edge_rim)
+    adjusted[rim_colour_id] = unary_union([adjusted[rim_colour_id], edge_rim])
+    return adjusted, edge_rim
+
+
 def create_export(project_dir: Path, settings: ExportSettings) -> tuple[Path, dict]:
     labels = np.array(Image.open(project_dir / "labels.png"))
     ids = [item.id for item in settings.palette]
@@ -179,6 +193,7 @@ def create_export(project_dir: Path, settings: ExportSettings) -> tuple[Path, di
     simplified = shapely.coverage_simplify(np.array(raw, dtype=object), tolerance=0.18, simplify_boundary=True)
     coverage = {label_id: shapely.make_valid(shape) for label_id, shape in zip(ids, simplified)}
     character = unary_union(list(coverage.values()))
+    coverage, edge_rim = apply_edge_rim(coverage, settings.lug_colour_id, settings.edge_border_mm)
     hole_radius = settings.hole_diameter_mm / 2
     outer_radius = hole_radius + settings.lug_wall_mm
     cx = settings.lug_x * labels.shape[1] * mm_per_px
@@ -243,6 +258,8 @@ def create_export(project_dir: Path, settings: ExportSettings) -> tuple[Path, di
         "normal_thickness_mm": round(normal_total, 3),
         "lug_thickness_mm": settings.lug_thickness_mm,
         "hole_diameter_mm": settings.hole_diameter_mm,
+        "edge_border_mm": settings.edge_border_mm,
+        "edge_border_colour_id": settings.lug_colour_id,
         "overlap_area_mm2": round(overlaps, 7),
         "gap_area_mm2": round(gap, 7),
         "watertight": all(mesh.is_watertight for mesh in meshes.values()),

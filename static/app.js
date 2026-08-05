@@ -86,14 +86,57 @@ function artworkBitmap() {
   const out = output.getContext("2d");
   const image = out.createImageData(output.width, output.height);
   const colours = paletteMap();
+  const totalPixels = output.width * output.height;
+  const distance = new Float32Array(totalPixels);
+  distance.fill(1e6);
   for (let index = 0; index < state.labelPixels.length; index += 4) {
     const label = state.labelPixels[index];
     const colour = colours.get(label);
-    if (!colour || label === 0) continue;
+    const pixel = index / 4;
+    if (!colour || label === 0) {
+      distance[pixel] = 0;
+      continue;
+    }
     image.data[index] = colour[0];
     image.data[index + 1] = colour[1];
     image.data[index + 2] = colour[2];
     image.data[index + 3] = 255;
+    const x = pixel % output.width;
+    const y = Math.floor(pixel / output.width);
+    if (x === 0 || y === 0 || x === output.width - 1 || y === output.height - 1) distance[pixel] = 1;
+  }
+  // Approximate an inward Euclidean distance transform so the editor shows
+  // the same backing-colour perimeter wrap that manufacturing export applies.
+  const width = output.width;
+  const height = output.height;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (x > 0) distance[i] = Math.min(distance[i], distance[i - 1] + 1);
+      if (y > 0) distance[i] = Math.min(distance[i], distance[i - width] + 1);
+      if (x > 0 && y > 0) distance[i] = Math.min(distance[i], distance[i - width - 1] + 1.414);
+      if (x + 1 < width && y > 0) distance[i] = Math.min(distance[i], distance[i - width + 1] + 1.414);
+    }
+  }
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = width - 1; x >= 0; x--) {
+      const i = y * width + x;
+      if (x + 1 < width) distance[i] = Math.min(distance[i], distance[i + 1] + 1);
+      if (y + 1 < height) distance[i] = Math.min(distance[i], distance[i + width] + 1);
+      if (x + 1 < width && y + 1 < height) distance[i] = Math.min(distance[i], distance[i + width + 1] + 1.414);
+      if (x > 0 && y + 1 < height) distance[i] = Math.min(distance[i], distance[i + width - 1] + 1.414);
+    }
+  }
+  const borderPixels = Number($("#edge-border").value) / (Number($("#target-height").value) / height);
+  const rimId = Number($("#lug-colour").value || state.project.lug_colour_id);
+  const rimColour = colours.get(rimId);
+  for (let pixel = 0; pixel < totalPixels; pixel++) {
+    const index = pixel * 4;
+    if (image.data[index + 3] && distance[pixel] <= borderPixels) {
+      image.data[index] = rimColour[0];
+      image.data[index + 1] = rimColour[1];
+      image.data[index + 2] = rimColour[2];
+    }
   }
   out.putImageData(image, 0, 0);
   return output;
@@ -234,6 +277,7 @@ async function exportProject() {
     lug_thickness_mm: Number($("#lug-depth").value),
     hole_diameter_mm: Number($("#hole-size").value),
     lug_wall_mm: Number($("#lug-wall").value),
+    edge_border_mm: Number($("#edge-border").value),
     lug_x: state.lugX,
     lug_y: state.lugY,
     backing_hex: state.palette.find((item) => item.id === Number($("#lug-colour").value)).hex,
@@ -267,7 +311,7 @@ $("#replace-image").addEventListener("click", (event) => { event.preventDefault(
 fileInput.addEventListener("change", () => showSelectedFile(fileInput.files[0]));
 $("#new-project").addEventListener("click", () => window.location.reload());
 $("#export-button").addEventListener("click", exportProject);
-["target-height", "artwork-depth", "backing-depth", "lug-depth", "hole-size", "lug-wall", "lug-colour"].forEach((id) => {
+["target-height", "artwork-depth", "backing-depth", "lug-depth", "edge-border", "hole-size", "lug-wall", "lug-colour"].forEach((id) => {
   $("#" + id).addEventListener("input", drawPreview);
 });
 ["dragenter", "dragover"].forEach((name) => dropZone.addEventListener(name, (event) => { event.preventDefault(); dropZone.classList.add("dragging"); }));

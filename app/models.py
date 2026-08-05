@@ -15,6 +15,7 @@ class ExportSettings(BaseModel):
     lug_thickness_mm: float = Field(default=3.6, ge=1.0, le=10.0)
     hole_diameter_mm: float = Field(default=5.0, ge=2.0, le=15.0)
     lug_wall_mm: float = Field(default=3.0, ge=1.5, le=8.0)
+    edge_border_mm: float = Field(default=0.8, ge=0.3, le=3.0)
     lug_x: float = Field(default=0.22, ge=-0.25, le=1.25)
     lug_y: float = Field(default=0.04, ge=-0.25, le=1.25)
     backing_hex: str = Field(default="#572A0C", pattern=r"^#[0-9A-Fa-f]{6}$")
