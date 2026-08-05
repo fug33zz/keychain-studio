@@ -45,6 +45,8 @@ The API must not contain geometry algorithms. The geometry engine must not depen
 
 Each upload receives a UUID project directory under `data/`. It contains normalized input, label data, metadata, previews, and exports. Paths are constructed server-side from validated UUIDs; user filenames are never used as filesystem paths.
 
+Private staging uses HTTP Basic authentication supplied through environment variables. `/api/health` remains unauthenticated for platform health checks. Runtime files use ephemeral storage and opportunistic TTL cleanup on new uploads.
+
 The MVP stores projects locally. A hosted version must add expiry, deletion, quotas, object storage, malware/content controls, and a privacy policy before accepting customer artwork.
 
 ## Geometry contract

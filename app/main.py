@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.requests import Request
 from fastapi.staticfiles import StaticFiles
 
+from .auth import credentials_valid
 from .config import load_settings
-from .engine import analyse_image, create_export
+from .engine import analyse_image, cleanup_expired_projects, create_export
 from .models import ExportSettings
 
 
@@ -15,6 +18,19 @@ settings = load_settings()
 settings.data_root.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Keychain Studio", version="0.1.0")
+
+
+@app.middleware("http")
+async def staging_authentication(request: Request, call_next: Callable) -> Response:
+    if request.url.path == "/api/health" or credentials_valid(
+        request.headers.get("authorization"), settings.access_username, settings.access_password
+    ):
+        return await call_next(request)
+    return JSONResponse(
+        status_code=401,
+        content={"detail": "Authentication required"},
+        headers={"WWW-Authenticate": 'Basic realm="Keychain Studio staging", charset="UTF-8"'},
+    )
 
 
 def project_path(project_id: str) -> Path:
@@ -43,7 +59,8 @@ async def analyse(file: UploadFile = File(...), colour_count: int = Form(5)) -> 
     project_id = str(uuid.uuid4())
     path = settings.data_root / project_id
     try:
-        metadata = analyse_image(payload, colour_count, path)
+        cleanup_expired_projects(settings.data_root, settings.project_ttl_hours)
+        metadata = analyse_image(payload, colour_count, path, max_image_pixels=settings.max_image_pixels)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {

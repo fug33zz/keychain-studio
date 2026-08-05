@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 import shutil
+import time
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -31,9 +32,14 @@ def hex_rgb(value: str) -> tuple[int, int, int]:
     return tuple(int(value[index : index + 2], 16) for index in (0, 2, 4))
 
 
-def decode_image(payload: bytes) -> np.ndarray:
+def decode_image(payload: bytes, max_image_pixels: int = 25_000_000) -> np.ndarray:
     try:
-        image = Image.open(io.BytesIO(payload)).convert("RGBA")
+        source = Image.open(io.BytesIO(payload))
+        if source.width * source.height > max_image_pixels:
+            raise ValueError(f"Image dimensions exceed the {max_image_pixels:,}-pixel safety limit")
+        image = source.convert("RGBA")
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError("The uploaded file is not a readable PNG, JPEG, or WebP image") from exc
     image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
@@ -113,8 +119,8 @@ def render_labels(labels: np.ndarray, palette: list[dict]) -> np.ndarray:
     return rgba
 
 
-def analyse_image(payload: bytes, colour_count: int, project_dir: Path) -> dict:
-    rgba = decode_image(payload)
+def analyse_image(payload: bytes, colour_count: int, project_dir: Path, max_image_pixels: int = 25_000_000) -> dict:
+    rgba = decode_image(payload, max_image_pixels=max_image_pixels)
     mask = foreground_mask(rgba)
     rgba, mask = crop_to_foreground(rgba, mask)
     labels, palette = quantize(rgba, mask, colour_count)
@@ -131,6 +137,24 @@ def analyse_image(payload: bytes, colour_count: int, project_dir: Path) -> dict:
     }
     (project_dir / "project.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return metadata
+
+
+def cleanup_expired_projects(data_root: Path, ttl_hours: int, now: float | None = None) -> int:
+    """Remove expired UUID project directories from the configured runtime root."""
+    if ttl_hours <= 0 or not data_root.is_dir():
+        return 0
+    cutoff = (time.time() if now is None else now) - ttl_hours * 3600
+    removed = 0
+    resolved_root = data_root.resolve()
+    for candidate in data_root.iterdir():
+        if not candidate.is_dir():
+            continue
+        resolved = candidate.resolve()
+        if resolved.parent != resolved_root or candidate.stat().st_mtime >= cutoff:
+            continue
+        shutil.rmtree(candidate)
+        removed += 1
+    return removed
 
 
 def row_run_geometry(mask: np.ndarray, mm_per_px: float):

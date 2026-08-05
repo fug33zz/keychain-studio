@@ -57,3 +57,15 @@ Exports are oriented face-down: the visible colour surface is at `Z = 0`, the ba
 - Never commit customer uploads, generated meshes, `.env` files, or credentials.
 
 No open-source license has been selected. The code should be treated as private/proprietary until the owner chooses one.
+
+## Password-protected Render staging
+
+The repository includes a non-root Docker image, GitHub Actions checks, and a Render Blueprint. The hosted staging username defaults to `studio`; the password is never committed.
+
+1. Push this repository to GitHub.
+2. In Render, create a new Blueprint from the repository.
+3. When prompted for `KEYCHAIN_ACCESS_PASSWORD`, enter the staging password as a Render secret.
+4. Confirm the Frankfurt region and free staging plan, then deploy.
+5. Verify `/api/health`, authentication, upload, preview, and one export.
+
+Uploads and exports use ephemeral storage and are cleaned after 12 hours. This is intentional for private V1 staging. Do not attach a persistent disk unless product requirements change.

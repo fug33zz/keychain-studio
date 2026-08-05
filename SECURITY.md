@@ -2,13 +2,15 @@
 
 ## Current deployment status
 
-Keychain Studio is a local-development MVP. Do not expose it directly to the public internet.
+Keychain Studio supports password-protected private staging. Do not expose it as an unrestricted public service.
 
 ## Artwork handling
 
 - Uploads are stored under UUID project directories in `data/`.
 - Supplied filenames are not used as filesystem paths.
 - Runtime projects and manufacturing exports are excluded from Git.
+- Staging credentials are supplied through environment secrets and must never be committed.
+- Ephemeral projects expire after the configured TTL.
 - Users should be able to delete projects before any hosted release.
 
 ## Requirements before public hosting

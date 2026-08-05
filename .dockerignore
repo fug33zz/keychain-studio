@@ -1,0 +1,15 @@
+.git
+.github
+.pytest_cache
+__pycache__
+*.pyc
+.venv
+.uv-cache
+.uv-python
+data
+docs
+tests
+*.stl
+*.3mf
+*.zip
+.env*
