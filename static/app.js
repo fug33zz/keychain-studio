@@ -16,6 +16,9 @@ const studioView = $("#studio-view");
 const uploadForm = $("#upload-form");
 const fileInput = $("#artwork-file");
 const dropZone = $("#drop-zone");
+const emptyUploadState = $("#empty-upload-state");
+const uploadPreview = $("#upload-preview");
+const uploadPreviewImage = $("#upload-preview-image");
 const canvas = $("#preview-canvas");
 const context = canvas.getContext("2d");
 const message = $("#message");
@@ -29,6 +32,28 @@ function setBusy(button, busy, label) {
   if (!button.dataset.label) button.dataset.label = button.textContent;
   button.disabled = busy;
   button.textContent = busy ? label : button.dataset.label;
+}
+
+function readableFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function showSelectedFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Please choose a PNG, JPEG, or WebP image.");
+    fileInput.value = "";
+    return;
+  }
+  if (state.uploadPreviewUrl) URL.revokeObjectURL(state.uploadPreviewUrl);
+  state.uploadPreviewUrl = URL.createObjectURL(file);
+  uploadPreviewImage.src = state.uploadPreviewUrl;
+  $("#upload-filename").textContent = file.name;
+  $("#upload-file-meta").textContent = `${readableFileSize(file.size)} · Ready to analyse`;
+  emptyUploadState.classList.add("hidden");
+  uploadPreview.classList.remove("hidden");
 }
 
 function hexToRgb(hex) {
@@ -238,6 +263,8 @@ async function exportProject() {
 
 uploadForm.addEventListener("submit", analyseArtwork);
 $("#browse-button").addEventListener("click", (event) => { event.preventDefault(); fileInput.click(); });
+$("#replace-image").addEventListener("click", (event) => { event.preventDefault(); fileInput.click(); });
+fileInput.addEventListener("change", () => showSelectedFile(fileInput.files[0]));
 $("#new-project").addEventListener("click", () => window.location.reload());
 $("#export-button").addEventListener("click", exportProject);
 ["target-height", "artwork-depth", "backing-depth", "lug-depth", "hole-size", "lug-wall", "lug-colour"].forEach((id) => {
@@ -246,6 +273,9 @@ $("#export-button").addEventListener("click", exportProject);
 ["dragenter", "dragover"].forEach((name) => dropZone.addEventListener(name, (event) => { event.preventDefault(); dropZone.classList.add("dragging"); }));
 ["dragleave", "drop"].forEach((name) => dropZone.addEventListener(name, (event) => { event.preventDefault(); dropZone.classList.remove("dragging"); }));
 dropZone.addEventListener("drop", (event) => {
-  if (event.dataTransfer.files.length) fileInput.files = event.dataTransfer.files;
+  if (event.dataTransfer.files.length) {
+    fileInput.files = event.dataTransfer.files;
+    showSelectedFile(fileInput.files[0]);
+  }
 });
 window.addEventListener("resize", drawPreview);

@@ -35,9 +35,16 @@ h1 { max-width: 800px; margin: 0; font-size: clamp(48px, 6vw, 84px); line-height
 .drop-zone { min-height: 300px; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.5px dashed #aeb8ae; border-radius: 18px; background: #fafaf5; transition: .2s ease; }
 .drop-zone.dragging { border-color: var(--green); background: #f2f9e6; transform: translateY(-2px); }
 .drop-zone input { position: absolute; opacity: 0; pointer-events: none; }
-.drop-zone strong { margin-top: 12px; font-size: 18px; }
-.drop-zone small { margin: 7px 0 20px; color: var(--muted); }
+.empty-upload-state { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.empty-upload-state > strong { margin-top: 12px; font-size: 18px; }
+.empty-upload-state > small { margin: 7px 0 20px; color: var(--muted); }
 .upload-icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--lime); color: var(--green-dark); font-size: 32px; }
+.upload-preview { width: 100%; display: grid; grid-template-columns: minmax(130px, 1fr) minmax(140px, .85fr); gap: 20px; align-items: center; }
+.preview-frame { min-height: 235px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background-color: #f5f5ef; background-image: linear-gradient(45deg, #e7e9e3 25%, transparent 25%), linear-gradient(-45deg, #e7e9e3 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e7e9e3 75%), linear-gradient(-45deg, transparent 75%, #e7e9e3 75%); background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0; }
+.preview-frame img { display: block; width: 100%; height: 235px; object-fit: contain; }
+.preview-details { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.preview-details strong { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.preview-details small { margin: 7px 0 18px; color: var(--muted); font-size: 12px; }
 .privacy-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 .primary, .secondary, .icon-button { border: 0; border-radius: 12px; font-weight: 750; }
@@ -92,4 +99,9 @@ summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
   .studio { height: auto; grid-template-columns: 1fr; overflow: visible; }
   .controls { overflow: visible; border-right: 0; }
   .canvas-panel { min-height: 70vh; }
+}
+
+@media (max-width: 520px) {
+  .upload-preview { grid-template-columns: 1fr; }
+  .preview-frame, .preview-frame img { min-height: 180px; height: 180px; }
 }
