@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keychain Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Keychain Studio home">
+      <span class="brand-mark">K</span>
+      <span><strong>Keychain</strong> Studio</span>
+    </a>
+    <span class="status-pill"><i></i> Local workspace</span>
+  </header>
+
+  <main>
+    <section id="upload-view" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Artwork to manufacturing geometry</p>
+        <h1>Turn a flat illustration into a multicolour keychain.</h1>
+        <p class="lede">Reduce colours, place the lug, set the physical dimensions, and export aligned bodies for multicolour FDM printing.</p>
+        <ol class="steps" aria-label="Workflow">
+          <li><span>01</span> Upload artwork</li>
+          <li><span>02</span> Refine colours</li>
+          <li><span>03</span> Configure geometry</li>
+          <li><span>04</span> Export &amp; validate</li>
+        </ol>
+      </div>
+
+      <form id="upload-form" class="upload-card">
+        <label id="drop-zone" class="drop-zone" for="artwork-file">
+          <input id="artwork-file" name="file" type="file" accept="image/png,image/jpeg,image/webp" required>
+          <span class="upload-icon">↥</span>
+          <strong>Drop artwork here</strong>
+          <small>PNG, JPEG or WebP · up to 15 MB</small>
+          <button type="button" class="secondary" id="browse-button">Choose image</button>
+        </label>
+        <label class="field compact">
+          <span>Initial colour count</span>
+          <select id="colour-count" name="colour_count">
+            <option>2</option><option>3</option><option>4</option>
+            <option selected>5</option><option>6</option><option>7</option><option>8</option>
+          </select>
+        </label>
+        <button class="primary wide" type="submit">Analyse artwork</button>
+        <p class="privacy-note">Files stay in this local workspace. Background removal works best with transparent or uniform backgrounds.</p>
+      </form>
+    </section>
+
+    <section id="studio-view" class="studio hidden">
+      <aside class="controls">
+        <div class="control-heading">
+          <div>
+            <p class="eyebrow">Project editor</p>
+            <h2>Keychain setup</h2>
+          </div>
+          <button id="new-project" class="icon-button" title="Start a new project">＋</button>
+        </div>
+
+        <details open>
+          <summary>Filament palette</summary>
+          <div id="palette-list" class="palette-list"></div>
+        </details>
+
+        <details open>
+          <summary>Dimensions</summary>
+          <div class="field-grid">
+            <label class="field"><span>Artwork height <b>mm</b></span><input id="target-height" type="number" min="20" max="200" step="1" value="62"></label>
+            <label class="field"><span>Artwork depth <b>mm</b></span><input id="artwork-depth" type="number" min="0.2" max="3" step="0.1" value="0.8"></label>
+            <label class="field"><span>Backing depth <b>mm</b></span><input id="backing-depth" type="number" min="0.6" max="8" step="0.1" value="2.2"></label>
+            <label class="field"><span>Lug depth <b>mm</b></span><input id="lug-depth" type="number" min="1" max="10" step="0.1" value="3.6"></label>
+          </div>
+        </details>
+
+        <details open>
+          <summary>Keyring lug</summary>
+          <p class="hint">Drag the ring directly on the preview.</p>
+          <div class="field-grid">
+            <label class="field"><span>Hole diameter <b>mm</b></span><input id="hole-size" type="number" min="2" max="15" step="0.5" value="5"></label>
+            <label class="field"><span>Wall around hole <b>mm</b></span><input id="lug-wall" type="number" min="1.5" max="8" step="0.5" value="3"></label>
+          </div>
+          <label class="field"><span>Lug filament</span><select id="lug-colour"></select></label>
+        </details>
+
+        <div class="export-panel">
+          <div class="dimension-summary"><span>Estimated body</span><strong id="dimension-summary">—</strong></div>
+          <button id="export-button" class="primary wide">Validate &amp; export</button>
+          <small>Downloads a 3MF, aligned STLs, and validation report.</small>
+        </div>
+      </aside>
+
+      <section class="canvas-panel">
+        <div class="canvas-toolbar">
+          <div>
+            <strong>Front artwork</strong>
+            <span>Drag the lug to reposition it</span>
+          </div>
+          <div class="legend"><i class="face"></i> Face-down manufacturing view</div>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="preview-canvas" width="900" height="760"></canvas>
+        </div>
+        <div id="message" class="message" role="status"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

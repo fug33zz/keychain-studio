@@ -1,0 +1,1 @@
+"""Web keychain generator application."""

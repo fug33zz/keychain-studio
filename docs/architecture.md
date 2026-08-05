@@ -1,0 +1,68 @@
+# Architecture
+
+## Objective
+
+Keychain Studio converts user-supplied flat artwork into aligned, face-down, multibody keychain assets. The system is designed around an approval workflow rather than assuming arbitrary artwork can be converted perfectly without human review.
+
+## Current system boundary
+
+```text
+Browser UI
+  ├─ upload and configuration
+  ├─ palette editor
+  ├─ draggable lug placement
+  └─ preview and export
+          │ HTTP/JSON
+FastAPI application
+  ├─ upload validation
+  ├─ project lifecycle
+  ├─ image analysis
+  └─ export orchestration
+          │
+Geometry engine
+  ├─ background separation
+  ├─ deterministic colour quantisation
+  ├─ shared-boundary polygon coverage
+  ├─ lug/backing construction
+  ├─ manifold mesh generation
+  └─ STL/3MF validation and packaging
+          │
+Local runtime storage (`data/`, never committed)
+```
+
+## Module responsibilities
+
+- `app/main.py`: HTTP endpoints and transport-level validation only.
+- `app/models.py`: versioned request/response contracts.
+- `app/engine.py`: deterministic image and manufacturing geometry operations.
+- `static/`: browser application with no build-time dependency.
+- `tests/`: API, engine, export, and regression tests.
+- `docs/adr/`: decisions that should remain understandable as the project evolves.
+
+The API must not contain geometry algorithms. The geometry engine must not depend on FastAPI request objects. This makes it possible to add a job queue, CLI, desktop shell, or alternative API later.
+
+## Data lifecycle
+
+Each upload receives a UUID project directory under `data/`. It contains normalized input, label data, metadata, previews, and exports. Paths are constructed server-side from validated UUIDs; user filenames are never used as filesystem paths.
+
+The MVP stores projects locally. A hosted version must add expiry, deletion, quotas, object storage, malware/content controls, and a privacy policy before accepting customer artwork.
+
+## Geometry contract
+
+- The visible multicolour face begins at `Z = 0`.
+- Front bodies occupy the artwork thickness.
+- The backing begins behind the artwork.
+- The lug hole passes through all layers.
+- Colour bodies form a non-overlapping planar coverage.
+- Exports fail when bodies are empty, non-watertight, overlapping, or incomplete.
+- A standards-based 3MF plus aligned STL fallback is produced.
+
+## Scale path
+
+The synchronous local MVP is intentionally modular. A hosted deployment can replace local project execution with queued workers without changing the browser contract:
+
+```text
+API → job queue → geometry workers → object storage → signed download
+```
+
+Database persistence, authentication, billing, and collaboration belong outside the geometry engine.
