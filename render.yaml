@@ -8,7 +8,6 @@ services:
     dockerContext: .
     healthCheckPath: /api/health
     autoDeployTrigger: checksPass
-    maxShutdownDelaySeconds: 60
     envVars:
       - key: KEYCHAIN_ACCESS_USERNAME
         value: studio
