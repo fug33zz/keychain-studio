@@ -1,5 +1,7 @@
 # Keychain Studio
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/fug33zz/keychain-studio)
+
 Keychain Studio is a local web application for converting flat-colour artwork into configurable, face-down, multibody FDM keychains.
 
 The repository is intentionally separate from the original bird-keychain prototype. Runtime uploads and manufacturing exports stay under `data/` and are excluded from Git.
