@@ -29,13 +29,13 @@
 - Face-up inspection and face-down production variants.
 - Physical-test feedback attached to project revisions.
 
-## Milestone 4 — hosted product
+## Milestone 4 — browser-only product
 
-- Authentication and organizations.
-- Expiring private uploads and object storage.
-- Background worker queue and resource limits.
-- Saved projects, revision history, and shareable approvals.
-- Usage metering, billing, observability, and support tooling.
+- Move image analysis into a Web Worker.
+- Generate manifold meshes and standards-based 3MF files locally.
+- Establish parity fixtures against the Python reference engine.
+- Add browser memory and geometry complexity limits.
+- Deploy immutable static assets with no upload storage.
 
 ## Explicit non-goals for the MVP
 

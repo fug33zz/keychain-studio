@@ -9,8 +9,10 @@ htmlcov/
 
 # Local environments and tools
 .venv/
+node_modules/
 .uv-cache/
 .uv-python/
+.chrome-smoke*/
 
 # Runtime data and generated manufacturing files
 data/*

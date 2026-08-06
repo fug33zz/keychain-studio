@@ -22,6 +22,12 @@ const uploadPreviewImage = $("#upload-preview-image");
 const canvas = $("#preview-canvas");
 const context = canvas.getContext("2d");
 const message = $("#message");
+const browserPrototype = new URLSearchParams(window.location.search).get("engine") === "browser";
+const browserBuild = "vector-4";
+
+if (browserPrototype) {
+  $(".status-pill").lastChild.textContent = ` Browser engine prototype · ${browserBuild}`;
+}
 
 function setMessage(text, kind = "") {
   message.textContent = text;
@@ -77,6 +83,29 @@ async function loadLabelPixels(url) {
   state.labelPixels = offContext.getImageData(0, 0, offscreen.width, offscreen.height).data;
   state.labelWidth = offscreen.width;
   state.labelHeight = offscreen.height;
+}
+
+function analyseInBrowser(file, colourCount) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker("/browser-engine.worker.js", { type: "module" });
+    worker.addEventListener("message", (event) => {
+      worker.terminate();
+      if (event.data.ok) resolve(event.data.result);
+      else reject(new Error(event.data.error));
+    }, { once: true });
+    worker.addEventListener("error", (event) => {
+      worker.terminate();
+      reject(new Error(event.message || "Browser analysis worker failed"));
+    }, { once: true });
+    worker.postMessage({ file, colourCount });
+  });
+}
+
+async function exportInBrowser(labels, width, height, settings) {
+  const exporter = await import(`/browser-export.worker.js?v=${browserBuild}`);
+  const started = performance.now();
+  const result = exporter.create3mf(labels, width, height, settings);
+  return { file: result.output, summary: { ...result.summary, elapsed_ms: Math.round(performance.now() - started) } };
 }
 
 function artworkBitmap() {
@@ -219,16 +248,24 @@ async function analyseArtwork(event) {
   if (!fileInput.files.length) return;
   const button = uploadForm.querySelector("button[type=submit]");
   setBusy(button, true, "Analysing…");
-  const data = new FormData();
-  data.append("file", fileInput.files[0]);
-  data.append("colour_count", $("#colour-count").value);
   try {
-    const response = await fetch("/api/analyse", { method: "POST", body: data });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.detail || "Analysis failed");
+    let result;
+    if (browserPrototype) {
+      result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
+      state.labelPixels = result.labels;
+      state.labelWidth = result.width_px;
+      state.labelHeight = result.height_px;
+    } else {
+      const data = new FormData();
+      data.append("file", fileInput.files[0]);
+      data.append("colour_count", $("#colour-count").value);
+      const response = await fetch("/api/analyse", { method: "POST", body: data });
+      result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Analysis failed");
+      await loadLabelPixels(result.labels_url);
+    }
     state.project = result;
     state.palette = result.palette.map((item) => ({ ...item }));
-    await loadLabelPixels(result.labels_url);
     renderPalette();
     uploadView.classList.add("hidden");
     studioView.classList.remove("hidden");
@@ -284,6 +321,17 @@ async function exportProject() {
     lug_colour_id: Number($("#lug-colour").value),
   };
   try {
+    if (browserPrototype) {
+      const result = await exportInBrowser(state.labelPixels, state.labelWidth, state.labelHeight, payload);
+      const blob = new Blob([result.file], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+xml" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "KEYCHAIN_BROWSER_PROTOTYPE.3mf";
+      link.click();
+      URL.revokeObjectURL(link.href);
+      setMessage(`Browser export downloaded in ${result.summary.elapsed_ms} ms: ${result.summary.body_count} bodies, ${result.summary.triangle_count.toLocaleString()} triangles. Prototype output requires slicer inspection.`, "success");
+      return;
+    }
     const response = await fetch(`/api/projects/${state.project.project_id}/export`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });

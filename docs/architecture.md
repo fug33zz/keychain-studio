@@ -30,6 +30,12 @@ Geometry engine
 Local runtime storage (`data/`, never committed)
 ```
 
+## Browser-only migration
+
+ADR 0003 supersedes the hosted Python scale path. The Python system remains the manufacturing reference while equivalent browser workers are validated. Open `/?engine=browser` during development to exercise local analysis and prototype 3MF export; the normal route continues to use the reference API until mesh, dimensional, slicer, and physical-print parity are established.
+
+The browser exporter traces full-resolution region boundaries directly into vector contours, processes them with Manifold WASM cross-sections, applies robust offsets and booleans, simplifies contours at a 0.12 mm physical tolerance, and extrudes manifold solids. It produces separate colour, backing, and lug-reinforcement objects in one 3MF package.
+
 ## Module responsibilities
 
 - `app/main.py`: HTTP endpoints and transport-level validation only.

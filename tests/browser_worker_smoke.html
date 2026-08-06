@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Browser engine smoke test</title>
+<pre id="result">RUNNING</pre>
+<script type="module">
+  import { create3mf, meshGrid } from "../static/browser-export.worker.js";
+  const diagonalFixture = meshGrid(new Uint8Array([1, 0, 0, 1]), 2, 2, 1, 0, 1);
+  if (diagonalFixture.componentCount !== 2 || diagonalFixture.vertices.length !== 16) {
+    document.querySelector("#result").textContent = "FAIL diagonal topology";
+    throw new Error("Diagonally touching islands share mesh topology");
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 80;
+  canvas.height = 90;
+  const context = canvas.getContext("2d");
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#542A10";
+  context.fillRect(10, 10, 60, 70);
+  context.fillStyle = "#F4D970";
+  context.fillRect(16, 16, 48, 58);
+  context.fillStyle = "#57C5D0";
+  context.fillRect(26, 40, 28, 20);
+  const params = new URLSearchParams(location.search);
+  const imageUrl = params.get("image");
+  const blob = imageUrl ? await fetch(imageUrl).then((response) => response.blob()) : await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  const file = new File([blob], imageUrl ? imageUrl.split("/").pop() : "fixture.png", { type: blob.type || "image/png" });
+  const started = performance.now();
+  const worker = new Worker("../static/browser-engine.worker.js", { type: "module" });
+  const timeout = setTimeout(() => { document.querySelector("#result").textContent = "FAIL timeout"; }, 15000);
+  worker.addEventListener("message", (event) => {
+    const result = event.data.result;
+    const valid = event.data.ok && result.width_px > 0 && result.height_px > 0 && result.palette.length === 3 && result.labels.byteLength > 0;
+    if (!valid) {
+      clearTimeout(timeout);
+      document.querySelector("#result").textContent = `FAIL ${event.data.error || "invalid analysis result"}`;
+      return;
+    }
+    const settings = {
+        palette: result.palette,
+        target_height_mm: 55,
+        artwork_thickness_mm: 0.8,
+        backing_thickness_mm: 2.2,
+        lug_thickness_mm: 3.6,
+        hole_diameter_mm: 5,
+        lug_wall_mm: 3,
+        edge_border_mm: 0.8,
+        lug_x: 0.22,
+        lug_y: 0.03,
+        backing_hex: "#542A10",
+        lug_colour_id: result.lug_colour_id,
+    };
+    const finish = (exported) => {
+      clearTimeout(timeout);
+      const output = exported.output || exported.file;
+      const zipHeader = output[0] === 0x50 && output[1] === 0x4B;
+      document.querySelector("#result").textContent = zipHeader && exported.summary.body_count >= 4
+        ? `PASS ${result.width_px}x${result.height_px} ${exported.summary.body_count}b ${exported.summary.contour_vertices}cv ${exported.summary.triangle_count}t ${Math.round(performance.now() - started)}ms`
+        : "FAIL invalid 3MF";
+    };
+    const fail = (error) => {
+      clearTimeout(timeout);
+      document.querySelector("#result").textContent = `FAIL exporter: ${error.message}`;
+    };
+    try {
+      if (params.get("workerExport") === "1") {
+        const exportWorker = new Worker("../static/browser-export.worker.js?v=vector-3", { type: "module" });
+        exportWorker.addEventListener("message", (exportEvent) => {
+          if (exportEvent.data.ok) finish(exportEvent.data);
+          else fail(new Error(exportEvent.data.error));
+          exportWorker.terminate();
+        });
+        exportWorker.addEventListener("error", (error) => { fail(error); exportWorker.terminate(); });
+        exportWorker.postMessage({ labels: result.labels, width: result.width_px, height: result.height_px, settings });
+      } else {
+        finish(create3mf(result.labels, result.width_px, result.height_px, settings));
+      }
+    } catch (error) {
+      fail(error);
+    }
+    worker.terminate();
+  });
+  worker.addEventListener("error", (event) => {
+    clearTimeout(timeout);
+    document.querySelector("#result").textContent = `FAIL worker: ${event.message}`;
+    worker.terminate();
+  });
+  worker.postMessage({ file, colourCount: Number(params.get("colours") || 3) });
+</script>

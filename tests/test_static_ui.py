@@ -14,3 +14,28 @@ def test_upload_page_contains_pre_analysis_preview() -> None:
     assert "showSelectedFile(fileInput.files[0])" in javascript
     assert 'id="edge-border"' in html
     assert "the same backing-colour perimeter wrap" in javascript
+
+
+def test_browser_engine_prototype_is_available() -> None:
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    worker = (ROOT / "static/browser-engine.worker.js").read_text(encoding="utf-8")
+    assert 'get("engine") === "browser"' in javascript
+    assert 'new Worker("/browser-engine.worker.js"' in javascript
+    assert 'browserBuild = "vector-4"' in javascript
+    assert 'import(`/browser-export.worker.js?v=${browserBuild}`)' in javascript
+    assert "exporter.create3mf" in javascript
+    assert 'src="/app.js?v=browser-vector-4"' in html
+    assert "createImageBitmap(file)" in worker
+    assert "OffscreenCanvas" in worker
+    assert "foregroundMask" in worker
+    assert "quantize" in worker
+    export_worker = (ROOT / "frontend/browser-export.worker.js").read_text(encoding="utf-8")
+    assert "meshGrid" in export_worker
+    assert "Diagonally touching raster islands" in export_worker
+    assert "componentCount" in export_worker
+    assert 'name: "3D/3dmodel.model"' in export_worker
+    assert "crc32" in export_worker
+    assert "traceLabelContours" in export_worker
+    assert "new CrossSection" in export_worker
+    assert ".simplify(0.12)" in export_worker

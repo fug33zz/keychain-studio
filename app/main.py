@@ -25,7 +25,11 @@ async def staging_authentication(request: Request, call_next: Callable) -> Respo
     if request.url.path == "/api/health" or credentials_valid(
         request.headers.get("authorization"), settings.access_username, settings.access_password
     ):
-        return await call_next(request)
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.endswith((".html", ".js", ".css")):
+            response.headers["Cache-Control"] = "no-store, max-age=0"
+            response.headers["Pragma"] = "no-cache"
+        return response
     return JSONResponse(
         status_code=401,
         content={"detail": "Authentication required"},

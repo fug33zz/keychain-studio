@@ -1,7 +1,5 @@
 # Keychain Studio
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/fug33zz/keychain-studio)
-
 Keychain Studio is a local web application for converting flat-colour artwork into configurable, face-down, multibody FDM keychains.
 
 The repository is intentionally separate from the original bird-keychain prototype. Runtime uploads and manufacturing exports stay under `data/` and are excluded from Git.
@@ -46,6 +44,13 @@ Run tests with:
 .venv\Scripts\python.exe -m pytest web_app/tests
 ```
 
+Rebuild the browser exporter after changing files under `frontend/`:
+
+```powershell
+npm ci
+npm run build:browser
+```
+
 ## Manufacturing convention
 
 Exports are oriented face-down: the visible colour surface is at `Z = 0`, the backing is behind it, and any extra lug reinforcement projects from the rear. Always inspect the sliced layer preview before printing.
@@ -60,14 +65,14 @@ Exports are oriented face-down: the visible colour surface is at `Z = 0`, the ba
 
 No open-source license has been selected. The code should be treated as private/proprietary until the owner chooses one.
 
-## Password-protected Render staging
+## Temporary public sharing
 
-The repository includes a non-root Docker image, GitHub Actions checks, and a Render Blueprint. The hosted staging username defaults to `studio`; the password is never committed.
+For V1 testing, double-click `share_app.bat` and choose a temporary password. The launcher starts the local app and a Cloudflare Quick Tunnel, then displays a public `trycloudflare.com` address. Share that address, the username `studio`, and the chosen password with testers.
 
-1. Push this repository to GitHub.
-2. In Render, create a new Blueprint from the repository.
-3. When prompted for `KEYCHAIN_ACCESS_PASSWORD`, enter the staging password as a Render secret.
-4. Confirm the Frankfurt region and free staging plan, then deploy.
-5. Verify `/api/health`, authentication, upload, preview, and one export.
+Keep the launcher window and computer running while testers use the app. Press `Ctrl+C` to stop both the app and tunnel. The address changes each time and stops working when the launcher closes. Quick Tunnels are intended for development and testing, not permanent production hosting.
 
-Uploads and exports use ephemeral storage and are cleaned after 12 hours. This is intentional for private V1 staging. Do not attach a persistent disk unless product requirements change.
+Uploads and exports are stored under `data/` and cleaned after 12 hours. Do not use confidential artwork during external testing.
+
+## Browser-only migration prototype
+
+Open `http://127.0.0.1:8765/?engine=browser` to run image analysis and 3MF generation locally in browser workers. In this mode the artwork is not sent to the Python API. Browser exports are named `KEYCHAIN_BROWSER_PROTOTYPE.3mf` and require close inspection in a slicer; keep using the normal route for reference manufacturing output until parity and physical-print validation are complete.

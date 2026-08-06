@@ -1,38 +1,33 @@
 # Deployment
 
-## GitHub
+## Current state
 
-The deployment source is the repository's `main` branch. GitHub Actions runs Python tests and a Docker build before Render deploys a commit.
+The Python application is the local manufacturing reference. `share_app.bat` can expose it temporarily through a Cloudflare Quick Tunnel for supervised testing, but that address depends on the local computer and is not a production deployment.
 
-Required repository settings:
+The permanent target recorded in ADR 0003 is a browser-only static application. Artwork analysis and 3MF generation remain on the user's device, eliminating application-server storage and per-export server compute.
 
-- Keep the repository private during staging.
-- Require the `test` and `container` checks before merging when branch protection is enabled.
-- Do not add the staging password as a GitHub secret; Render owns that runtime secret.
+## GitHub quality gates
 
-## Render Blueprint
+Pull requests run three independent checks:
 
-`render.yaml` defines a Docker web service in Frankfurt with:
+- `browser`: installs pinned Node dependencies, audits production packages, and rebuilds the browser exporter;
+- `test`: runs the Python and UI regression suite;
+- `container`: proves the reference Python application still builds reproducibly.
 
-- free staging instance;
-- `/api/health` health check;
-- deploy only after GitHub checks pass;
-- one application worker;
-- 12-hour ephemeral project lifetime;
-- password supplied with `sync: false`.
+Keep `main` releasable and require these checks before merging when branch protection is enabled.
 
-During Blueprint creation, Render prompts for `KEYCHAIN_ACCESS_PASSWORD`. Set it in the dashboard; never write it into `render.yaml`, `.env`, documentation, issues, or logs.
+## Static-release prerequisites
 
-## Post-deployment verification
+Do not publish the browser route as the permanent product until it has:
 
-1. Open `/api/health` without credentials and confirm `{"status":"ok"}`.
-2. Open `/` and confirm the browser requests credentials.
-3. Sign in with username `studio` and the Render secret password.
-4. Upload a synthetic or non-confidential test image.
-5. Confirm palette editing and lug movement.
-6. Export and inspect the ZIP, STLs, 3MF, and validation JSON.
-7. Confirm old project URLs disappear after their TTL.
+1. dimensional and mesh parity fixtures against the Python reference;
+2. slicer verification for Bambu Studio and at least one independent slicer;
+3. physical print validation;
+4. browser memory and input-complexity limits;
+5. immutable, versioned assets and a documented rollback procedure.
 
-## Scaling trigger
+After those gates pass, deploy only the static browser assets to a static host. The Python API, runtime `data/`, passwords, and customer artwork must not be included in that release.
 
-Move exports to a background worker and object storage before allowing untrusted public traffic, multiple web instances, or sustained concurrent exports.
+## Legacy configuration
+
+`Dockerfile` and `render.yaml` are retained only for reproducibility of the reference server. Render is no longer the planned permanent hosting path.
