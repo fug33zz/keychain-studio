@@ -6,7 +6,7 @@ Last updated: 2026-08-13
 
 The validated production baseline is V1 at tag `v1.0.0` and commit `07a47ee`. It is deployed at <https://fug33zz.github.io/keychain-studio/>. Do not develop new features directly on that tag or overwrite it.
 
-Active development is V2 on branch `agent/v2-artwork-tools`. Its goal is to add browser-local artwork correction tools while preserving the validated geometry/export behavior from V1. The current toolkit includes compact history, background remove/restore, recolouring, connected-region fill, a visible brush footprint and target-colour preview, and undoable reset.
+Active development is V2 on branch `agent/v2-artwork-tools`. Its goal is to add browser-local artwork correction tools while preserving the validated geometry/export behavior from V1. The current toolkit includes compact history, background remove/restore, recolouring, connected-region fill, a visible brush footprint and target-colour preview, editable 2–8 filament palettes, and undoable reset.
 
 ## Confirmed decisions
 

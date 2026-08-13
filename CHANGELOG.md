@@ -27,6 +27,7 @@ Implemented on the V2 development branch:
 - recolour brush for splitting or merging incorrectly quantized regions into a selected filament colour.
 - undoable reset of all artwork corrections back to the original analysis.
 - visible target-colour swatch, true on-canvas brush footprint, and connected-region fill tool.
+- editable 2–8 filament palette with safe colour reassignment, undo/redo, and omission of unused colours from 3MF exports.
 
 ## V1 — 2026-08-13
 

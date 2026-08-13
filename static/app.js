@@ -45,6 +45,10 @@ Object.assign(toolTranslations.en, { v2Preview: "V2 Preview", fillTool: "Fill re
 Object.assign(toolTranslations.es, { v2Preview: "Vista previa V2", fillTool: "Rellenar zona", fillMode: "Relleno activo: pulsa una zona conectada" });
 Object.assign(toolTranslations.fr, { v2Preview: "Aperçu V2", fillTool: "Remplir la zone", fillMode: "Remplissage actif : cliquez sur une zone connectée" });
 Object.assign(toolTranslations.de, { v2Preview: "V2-Vorschau", fillTool: "Bereich füllen", fillMode: "Füllwerkzeug aktiv: zusammenhängenden Bereich anklicken" });
+Object.assign(toolTranslations.en, { addFilament: "Add filament", removeFilament: "Remove filament", filamentLimit: "A maximum of 8 filaments is supported.", filamentMinimum: "At least 2 filaments are required." });
+Object.assign(toolTranslations.es, { addFilament: "Añadir filamento", removeFilament: "Eliminar filamento", filamentLimit: "Se admite un máximo de 8 filamentos.", filamentMinimum: "Se necesitan al menos 2 filamentos." });
+Object.assign(toolTranslations.fr, { addFilament: "Ajouter un filament", removeFilament: "Supprimer le filament", filamentLimit: "Un maximum de 8 filaments est pris en charge.", filamentMinimum: "Au moins 2 filaments sont requis." });
+Object.assign(toolTranslations.de, { addFilament: "Filament hinzufügen", removeFilament: "Filament entfernen", filamentLimit: "Es werden höchstens 8 Filamente unterstützt.", filamentMinimum: "Mindestens 2 Filamente sind erforderlich." });
 Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
 if (!translations[currentLanguage]) currentLanguage = "en";
@@ -266,17 +270,23 @@ function renderPalette() {
   list.replaceChildren();
   lugSelect.replaceChildren();
   recolourSelect.replaceChildren();
+  const counts = new Map();
+  if (state.labelPixels) for (let offset = 0; offset < state.labelPixels.length; offset += 4) counts.set(state.labelPixels[offset], (counts.get(state.labelPixels[offset]) || 0) + 1);
+  const foregroundTotal = [...counts.entries()].reduce((sum, [id, count]) => sum + (id ? count : 0), 0);
   state.palette.forEach((item) => {
+    item.area_percent = foregroundTotal ? Math.round((counts.get(item.id) || 0) / foregroundTotal * 10000) / 100 : 0;
     const displayName = `${t("colour")} ${item.id}`;
     const row = document.createElement("div");
     row.className = "palette-item";
-    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${displayName}"><div class="palette-name"><strong>${displayName}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span>`;
+    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${displayName}"><div class="palette-name"><strong>${displayName}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span><button class="palette-remove" type="button" title="${t("removeFilament")}" aria-label="${t("removeFilament")} ${displayName}">×</button>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => {
       item.hex = input.value.toUpperCase();
       row.querySelector("small").textContent = item.hex;
       drawPreview();
     });
+    row.querySelector(".palette-remove").disabled = state.palette.length <= 2;
+    row.querySelector(".palette-remove").addEventListener("click", () => removeFilament(item.id));
     list.append(row);
     const option = document.createElement("option");
     option.value = item.id;
@@ -286,7 +296,41 @@ function renderPalette() {
   });
   lugSelect.value = String(state.project.lug_colour_id);
   recolourSelect.value = previousRecolour || String(state.project.lug_colour_id);
+  $("#add-filament").disabled = state.palette.length >= 8;
   updateRecolourSwatch();
+}
+
+function paletteSnapshot() { return state.palette.map((item) => ({ ...item })); }
+
+function nextFilamentHex() {
+  const choices = ["#E63946", "#9B5DE5", "#00A896", "#3A86FF", "#F15BB5", "#8AC926", "#6D597A", "#FF006E"];
+  return choices.find((hex) => !state.palette.some((item) => item.hex.toUpperCase() === hex)) || "#888888";
+}
+
+function addFilament() {
+  if (state.palette.length >= 8) return setMessage(t("filamentLimit"), "error");
+  const before = paletteSnapshot();
+  const usedIds = new Set(state.palette.map((item) => item.id));
+  let id = 1; while (usedIds.has(id)) id++;
+  state.palette.push({ id, name: `Colour ${id}`, hex: nextFilamentHex(), area_percent: 0 });
+  state.undoStack.push({ pixels: [], paletteBefore: before, paletteAfter: paletteSnapshot() });
+  state.redoStack = [];
+  renderPalette(); updateEditorControls(); drawPreview();
+}
+
+function removeFilament(id) {
+  if (state.palette.length <= 2) return setMessage(t("filamentMinimum"), "error");
+  const before = paletteSnapshot();
+  const replacement = Number($("#recolour-target").value) === id ? state.palette.find((item) => item.id !== id).id : Number($("#recolour-target").value);
+  const pixels = [];
+  for (let pixel = 0; pixel < state.labelWidth * state.labelHeight; pixel++) if (state.labelPixels[pixel * 4] === id) pixels.push({ pixel, before: id, after: replacement });
+  state.palette = state.palette.filter((item) => item.id !== id);
+  const lugBefore = state.project.lug_colour_id;
+  if (state.project.lug_colour_id === id) state.project.lug_colour_id = replacement;
+  pixels.forEach((change) => { state.labelPixels[change.pixel * 4] = replacement; });
+  state.undoStack.push({ pixels, paletteBefore: before, paletteAfter: paletteSnapshot(), lugBefore, lugAfter: state.project.lug_colour_id });
+  state.redoStack = [];
+  renderPalette(); updateEditorControls(); drawPreview();
 }
 
 function updateDimensionSummary() {
@@ -410,10 +454,10 @@ function fillRegion(point) {
     for (const next of neighbours) if (next >= 0 && next < seen.length && !seen[next] && state.labelPixels[next * 4] === source) { seen[next] = 1; queue[tail++] = next; }
   }
   if (!changes.length) return;
-  state.undoStack.push(changes);
+  state.undoStack.push({ pixels: changes });
   if (state.undoStack.length > 50) state.undoStack.shift();
   state.redoStack = [];
-  applyHistory(changes, "after");
+  applyHistory({ pixels: changes }, "after");
 }
 
 function finishStroke() {
@@ -421,31 +465,35 @@ function finishStroke() {
   const changes = [...state.activeStroke.changes.entries()].map(([pixel, values]) => ({ pixel, ...values }));
   state.activeStroke = null;
   if (changes.length) {
-    state.undoStack.push(changes);
+    state.undoStack.push({ pixels: changes });
     if (state.undoStack.length > 50) state.undoStack.shift();
     state.redoStack = [];
   }
   updateEditorControls();
 }
 
-function applyHistory(changes, key) {
-  changes.forEach((change) => { state.labelPixels[change.pixel * 4] = change[key]; });
+function applyHistory(action, key) {
+  action.pixels.forEach((change) => { state.labelPixels[change.pixel * 4] = change[key]; });
+  const palette = key === "before" ? action.paletteBefore : action.paletteAfter;
+  const lug = key === "before" ? action.lugBefore : action.lugAfter;
+  if (lug) state.project.lug_colour_id = lug;
+  if (palette) { state.palette = palette.map((item) => ({ ...item })); renderPalette(); }
   drawPreview();
   updateEditorControls();
 }
 
 function undoEdit() {
-  const changes = state.undoStack.pop();
-  if (!changes) return;
-  state.redoStack.push(changes);
-  applyHistory(changes, "before");
+  const action = state.undoStack.pop();
+  if (!action) return;
+  state.redoStack.push(action);
+  applyHistory(action, "before");
 }
 
 function redoEdit() {
-  const changes = state.redoStack.pop();
-  if (!changes) return;
-  state.undoStack.push(changes);
-  applyHistory(changes, "after");
+  const action = state.redoStack.pop();
+  if (!action) return;
+  state.undoStack.push(action);
+  applyHistory(action, "after");
 }
 
 function resetEdits() {
@@ -455,10 +503,10 @@ function resetEdits() {
     if (state.labelPixels[offset] !== state.originalLabelPixels[offset]) changes.push({ pixel, before: state.labelPixels[offset], after: state.originalLabelPixels[offset] });
   }
   if (!changes.length) return;
-  state.undoStack.push(changes);
+  state.undoStack.push({ pixels: changes });
   if (state.undoStack.length > 50) state.undoStack.shift();
   state.redoStack = [];
-  applyHistory(changes, "after");
+  applyHistory({ pixels: changes }, "after");
 }
 
 canvas.addEventListener("pointerdown", (event) => {
@@ -560,6 +608,7 @@ document.querySelectorAll("[data-tool]").forEach((button) => button.addEventList
 }));
 $("#brush-size").addEventListener("input", (event) => { $("#brush-size-output").textContent = `${event.target.value} px`; drawPreview(); });
 $("#recolour-target").addEventListener("change", updateRecolourSwatch);
+$("#add-filament").addEventListener("click", addFilament);
 $("#undo-button").addEventListener("click", undoEdit);
 $("#redo-button").addEventListener("click", redoEdit);
 $("#reset-edits").addEventListener("click", resetEdits);
