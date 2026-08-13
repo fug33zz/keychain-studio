@@ -38,6 +38,50 @@ function cleanMask(mask, width) {
   return output;
 }
 
+function isolateArtwork(mask, width, height) {
+  const seen = new Uint8Array(mask.length), queue = new Int32Array(mask.length), groups = [];
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || seen[start]) continue;
+    let head = 0, tail = 0, x0 = width, y0 = height, x1 = 0, y1 = 0;
+    const pixels = [];
+    seen[start] = 1; queue[tail++] = start;
+    while (head < tail) {
+      const index = queue[head++], x = index % width, y = Math.floor(index / width);
+      pixels.push(index); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      const neighbours = [index - width, index + width];
+      if (x) neighbours.push(index - 1); if (x + 1 < width) neighbours.push(index + 1);
+      for (const next of neighbours) if (next >= 0 && next < mask.length && mask[next] && !seen[next]) { seen[next] = 1; queue[tail++] = next; }
+    }
+    groups.push({ pixels, x0, x1, y0, y1 });
+  }
+  if (!groups.length) return mask;
+  const primary = groups.reduce((largest, group) => group.pixels.length > largest.pixels.length ? group : largest);
+  const margin = Math.max(primary.x1 - primary.x0, primary.y1 - primary.y0) * 0.12;
+  const output = new Uint8Array(mask.length);
+  for (const group of groups) {
+    const nearby = group.x1 >= primary.x0 - margin && group.x0 <= primary.x1 + margin && group.y1 >= primary.y0 - margin && group.y0 <= primary.y1 + margin;
+    const detail = group.pixels.length >= 8 && group.pixels.length <= primary.pixels.length * 0.2;
+    if (group === primary || (nearby && detail)) for (const pixel of group.pixels) output[pixel] = 1;
+  }
+  return output;
+}
+
+function fillEnclosedBackground(mask, width, height) {
+  const exterior = new Uint8Array(mask.length), queue = new Int32Array(mask.length);
+  let head = 0, tail = 0;
+  const add = (index) => { if (!mask[index] && !exterior[index]) { exterior[index] = 1; queue[tail++] = index; } };
+  for (let x = 0; x < width; x++) { add(x); add((height - 1) * width + x); }
+  for (let y = 0; y < height; y++) { add(y * width); add(y * width + width - 1); }
+  while (head < tail) {
+    const index = queue[head++], x = index % width;
+    if (x) add(index - 1); if (x + 1 < width) add(index + 1);
+    if (index >= width) add(index - width); if (index + width < mask.length) add(index + width);
+  }
+  const output = new Uint8Array(mask.length);
+  for (let pixel = 0; pixel < mask.length; pixel++) output[pixel] = mask[pixel] || !exterior[pixel] ? 1 : 0;
+  return output;
+}
+
 function foregroundMask(rgba, width, height) {
   const mask = new Uint8Array(width * height);
   let transparent = false;
@@ -61,19 +105,8 @@ function foregroundMask(rgba, width, height) {
     const offset = pixel * 4;
     candidate[pixel] = Math.hypot(rgba[offset] - background[0], rgba[offset + 1] - background[1], rgba[offset + 2] - background[2]) < 38 ? 1 : 0;
   }
-  const exterior = new Uint8Array(mask.length);
-  const queue = new Int32Array(mask.length);
-  let head = 0, tail = 0;
-  const add = (index) => { if (candidate[index] && !exterior[index]) { exterior[index] = 1; queue[tail++] = index; } };
-  for (let x = 0; x < width; x++) { add(x); add((height - 1) * width + x); }
-  for (let y = 0; y < height; y++) { add(y * width); add(y * width + width - 1); }
-  while (head < tail) {
-    const index = queue[head++], x = index % width;
-    if (x) add(index - 1); if (x + 1 < width) add(index + 1);
-    if (index >= width) add(index - width); if (index + width < mask.length) add(index + width);
-  }
-  for (let pixel = 0; pixel < mask.length; pixel++) mask[pixel] = exterior[pixel] ? 0 : 1;
-  return cleanMask(mask, width);
+  for (let pixel = 0; pixel < mask.length; pixel++) mask[pixel] = candidate[pixel] ? 0 : 1;
+  return fillEnclosedBackground(isolateArtwork(mask, width, height), width, height);
 }
 
 function crop(rgba, mask, width, height) {
