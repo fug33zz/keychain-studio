@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build:browser": "vite build",
-    "check:browser": "vite build --mode test"
+    "build:browser": "vite build --configLoader runner",
+    "check:browser": "vite build --mode test --configLoader runner"
   },
   "dependencies": {
     "manifold-3d": "3.3.2"

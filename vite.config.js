@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  publicDir: "static",
   build: {
     emptyOutDir: false,
     lib: {
@@ -8,7 +9,7 @@ export default defineConfig({
       formats: ["es"],
       fileName: () => "browser-export.worker.js",
     },
-    outDir: "static",
+    outDir: "dist",
     target: "es2022",
   },
 });

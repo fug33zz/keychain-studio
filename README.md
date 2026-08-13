@@ -73,6 +73,15 @@ Keep the launcher window and computer running while testers use the app. Press `
 
 Uploads and exports are stored under `data/` and cleaned after 12 hours. Do not use confidential artwork during external testing.
 
-## Browser-only migration prototype
+## Standalone browser application
 
-Open `http://127.0.0.1:8765/?engine=browser` to run image analysis and 3MF generation locally in browser workers. In this mode the artwork is not sent to the Python API. Browser exports are named `KEYCHAIN_BROWSER_PROTOTYPE.3mf` and require close inspection in a slicer; keep using the normal route for reference manufacturing output until parity and physical-print validation are complete.
+The public application now uses the browser engine by default. Image analysis and multibody 3MF generation run locally in browser workers; artwork is not sent to an API. The Python application remains only as a development reference.
+
+Build the deployable static site with:
+
+```powershell
+npm ci
+npm run build:browser
+```
+
+Upload the resulting `dist/` directory to a static host. Browser exports are named `KEYCHAIN_STUDIO.3mf` and still require slicer inspection and physical-print validation.

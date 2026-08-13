@@ -16,16 +16,19 @@ def test_upload_page_contains_pre_analysis_preview() -> None:
     assert "the same backing-colour perimeter wrap" in javascript
 
 
-def test_browser_engine_prototype_is_available() -> None:
+def test_browser_engine_is_the_standalone_runtime() -> None:
     html = (ROOT / "static/index.html").read_text(encoding="utf-8")
     javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
     worker = (ROOT / "static/browser-engine.worker.js").read_text(encoding="utf-8")
-    assert 'get("engine") === "browser"' in javascript
-    assert 'new Worker("/browser-engine.worker.js"' in javascript
+    assert 'fetch("/api/analyse"' not in javascript
+    assert '/api/projects/' not in javascript
+    assert 'new URL("./browser-engine.worker.js", import.meta.url)' in javascript
     assert 'browserBuild = "vector-4"' in javascript
-    assert 'import(`/browser-export.worker.js?v=${browserBuild}`)' in javascript
+    assert 'new URL(`./browser-export.worker.js?v=${browserBuild}`, import.meta.url)' in javascript
     assert "exporter.create3mf" in javascript
-    assert 'src="/app.js?v=browser-vector-4"' in html
+    assert 'src="./app.js?v=browser-vector-4"' in html
+    assert 'href="./styles.css"' in html
+    assert "is not uploaded" in html
     assert "createImageBitmap(file)" in worker
     assert "OffscreenCanvas" in worker
     assert "foregroundMask" in worker

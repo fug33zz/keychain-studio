@@ -10,6 +10,7 @@ htmlcov/
 # Local environments and tools
 .venv/
 node_modules/
+dist/
 .uv-cache/
 .uv-python/
 .chrome-smoke*/

@@ -2,9 +2,29 @@
 
 ## Current state
 
-The Python application is the local manufacturing reference. `share_app.bat` can expose it temporarily through a Cloudflare Quick Tunnel for supervised testing, but that address depends on the local computer and is not a production deployment.
+The browser-only application is now the default runtime. Artwork analysis and 3MF generation remain on the user's device, eliminating application-server storage and per-export server compute. The Python application is retained only as a manufacturing reference and is not part of the static deployment.
 
-The permanent target recorded in ADR 0003 is a browser-only static application. Artwork analysis and 3MF generation remain on the user's device, eliminating application-server storage and per-export server compute.
+## Build and deploy
+
+From `web_app/`, run:
+
+```powershell
+npm ci
+npm run build:browser
+```
+
+The complete deployable website is written to `dist/`. No Python process, API, container, database, environment variables, or persistent storage are required.
+
+For Cloudflare Pages, connect the repository and use:
+
+- Root directory: `web_app`
+- Build command: `npm run build:browser`
+- Build output directory: `dist`
+- Node version: 22 or newer
+
+The same `dist/` directory can be deployed to Netlify, GitHub Pages, or another static host. The application uses relative asset URLs, so it can be hosted at either a domain root or a project subpath.
+
+The repository also includes `.github/workflows/pages.yml`. After GitHub Pages is configured to use **GitHub Actions** as its source, every push to `main` builds and publishes the standalone site automatically.
 
 ## GitHub quality gates
 
@@ -16,7 +36,7 @@ Pull requests run three independent checks:
 
 Keep `main` releasable and require these checks before merging when branch protection is enabled.
 
-## Static-release prerequisites
+## Remaining manufacturing validation
 
 Do not publish the browser route as the permanent product until it has:
 
@@ -26,7 +46,7 @@ Do not publish the browser route as the permanent product until it has:
 4. browser memory and input-complexity limits;
 5. immutable, versioned assets and a documented rollback procedure.
 
-After those gates pass, deploy only the static browser assets to a static host. The Python API, runtime `data/`, passwords, and customer artwork must not be included in that release.
+Deploy only the contents of `dist/`. The Python API, runtime `data/`, passwords, and customer artwork must not be included. Until the validation gates pass, label the hosted site as a test release and inspect every output in a slicer before printing.
 
 ## Legacy configuration
 

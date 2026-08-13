@@ -22,12 +22,9 @@ const uploadPreviewImage = $("#upload-preview-image");
 const canvas = $("#preview-canvas");
 const context = canvas.getContext("2d");
 const message = $("#message");
-const browserPrototype = new URLSearchParams(window.location.search).get("engine") === "browser";
 const browserBuild = "vector-4";
 
-if (browserPrototype) {
-  $(".status-pill").lastChild.textContent = ` Browser engine prototype · ${browserBuild}`;
-}
+$(".status-pill").lastChild.textContent = ` Browser-only · ${browserBuild}`;
 
 function setMessage(text, kind = "") {
   message.textContent = text;
@@ -87,7 +84,7 @@ async function loadLabelPixels(url) {
 
 function analyseInBrowser(file, colourCount) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker("/browser-engine.worker.js", { type: "module" });
+    const worker = new Worker(new URL("./browser-engine.worker.js", import.meta.url), { type: "module" });
     worker.addEventListener("message", (event) => {
       worker.terminate();
       if (event.data.ok) resolve(event.data.result);
@@ -102,7 +99,8 @@ function analyseInBrowser(file, colourCount) {
 }
 
 async function exportInBrowser(labels, width, height, settings) {
-  const exporter = await import(`/browser-export.worker.js?v=${browserBuild}`);
+  const exporterUrl = new URL(`./browser-export.worker.js?v=${browserBuild}`, import.meta.url);
+  const exporter = await import(exporterUrl.href);
   const started = performance.now();
   const result = exporter.create3mf(labels, width, height, settings);
   return { file: result.output, summary: { ...result.summary, elapsed_ms: Math.round(performance.now() - started) } };
@@ -249,21 +247,10 @@ async function analyseArtwork(event) {
   const button = uploadForm.querySelector("button[type=submit]");
   setBusy(button, true, "Analysing…");
   try {
-    let result;
-    if (browserPrototype) {
-      result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
-      state.labelPixels = result.labels;
-      state.labelWidth = result.width_px;
-      state.labelHeight = result.height_px;
-    } else {
-      const data = new FormData();
-      data.append("file", fileInput.files[0]);
-      data.append("colour_count", $("#colour-count").value);
-      const response = await fetch("/api/analyse", { method: "POST", body: data });
-      result = await response.json();
-      if (!response.ok) throw new Error(result.detail || "Analysis failed");
-      await loadLabelPixels(result.labels_url);
-    }
+    const result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
+    state.labelPixels = result.labels;
+    state.labelWidth = result.width_px;
+    state.labelHeight = result.height_px;
     state.project = result;
     state.palette = result.palette.map((item) => ({ ...item }));
     renderPalette();
@@ -321,31 +308,14 @@ async function exportProject() {
     lug_colour_id: Number($("#lug-colour").value),
   };
   try {
-    if (browserPrototype) {
-      const result = await exportInBrowser(state.labelPixels, state.labelWidth, state.labelHeight, payload);
-      const blob = new Blob([result.file], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+xml" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "KEYCHAIN_BROWSER_PROTOTYPE.3mf";
-      link.click();
-      URL.revokeObjectURL(link.href);
-      setMessage(`Browser export downloaded in ${result.summary.elapsed_ms} ms: ${result.summary.body_count} bodies, ${result.summary.triangle_count.toLocaleString()} triangles. Prototype output requires slicer inspection.`, "success");
-      return;
-    }
-    const response = await fetch(`/api/projects/${state.project.project_id}/export`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || "Export failed");
-    }
-    const blob = await response.blob();
+    const result = await exportInBrowser(state.labelPixels, state.labelWidth, state.labelHeight, payload);
+    const blob = new Blob([result.file], { type: "application/vnd.ms-package.3dmanufacturing-3dmodel+xml" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "keychain_export.zip";
+    link.download = "KEYCHAIN_STUDIO.3mf";
     link.click();
     URL.revokeObjectURL(link.href);
-    setMessage("Export passed validation and downloaded successfully.", "success");
+    setMessage(`3MF downloaded in ${result.summary.elapsed_ms} ms: ${result.summary.body_count} bodies and ${result.summary.triangle_count.toLocaleString()} triangles. Inspect it in your slicer before printing.`, "success");
   } catch (error) {
     setMessage(error.message, "error");
   } finally {
