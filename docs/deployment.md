@@ -31,7 +31,7 @@ The Pages artifact contains two isolated builds:
 - `/` is built from `main` and remains the validated production release;
 - `/V2/` is built from `agent/v2-artwork-tools` and is an explicitly labelled preview.
 
-Pushes to either branch rebuild both paths, so publishing preview changes cannot replace the production files at the site root.
+Pushes to `main` rebuild both paths. After pushing preview-only changes, manually dispatch the Pages workflow from `main`; GitHub Pages environment protection intentionally permits deployment only from the production branch. Both versions are still built from their own branches, so preview changes cannot replace production files at the site root.
 
 ## GitHub quality gates
 
