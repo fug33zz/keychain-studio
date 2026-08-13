@@ -87,6 +87,8 @@ summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
 .tool-button { min-height: 38px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
 .tool-button.active { border-color: var(--green); color: white; background: var(--green); }
 .recolour-target { margin-top: 12px; }
+.colour-target-control { display: grid; grid-template-columns: 46px 1fr; gap: 8px; align-items: stretch; }
+.colour-target-control > i { display: block; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; box-shadow: inset 0 0 0 3px white; }
 .brush-size { position: relative; margin-top: 14px; }
 .brush-size input { padding: 0; accent-color: var(--green); }
 .brush-size output { position: absolute; right: 0; top: 0; color: var(--muted); font-size: 11px; }

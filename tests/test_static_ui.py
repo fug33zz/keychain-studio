@@ -22,11 +22,11 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     worker = (ROOT / "static/browser-engine.worker.js").read_text(encoding="utf-8")
     assert 'fetch("/api/analyse"' not in javascript
     assert '/api/projects/' not in javascript
-    assert 'new URL("./browser-engine.worker.js", import.meta.url)' in javascript
+    assert 'new URL("./browser-engine.worker.js?v=analysis-2", import.meta.url)' in javascript
     assert 'browserBuild = "vector-4"' in javascript
     assert 'new URL(`./browser-export.worker.js?v=${browserBuild}`, import.meta.url)' in javascript
     assert "exporter.create3mf" in javascript
-    assert 'src="./app.js?v=browser-vector-4"' in html
+    assert 'src="./app.js?v=v2-tools-2"' in html
     assert 'href="./styles.css"' in html
     assert "is not uploaded" in html
     assert "createImageBitmap(file)" in worker
@@ -69,6 +69,8 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert 'id="mask-restore"' in html
     assert 'id="recolour-brush"' in html
     assert 'id="recolour-target"' in html
+    assert 'id="recolour-swatch"' in html
+    assert 'id="fill-tool"' in html
     assert 'id="mask-off"' in html
     assert 'id="undo-button"' in html
     assert 'id="redo-button"' in html
@@ -78,6 +80,9 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert "if (state.undoStack.length > 50)" in javascript
     assert 'state.labelPixels[offset] = next' in javascript
     assert 'Number($("#recolour-target").value)' in javascript
+    assert "function fillRegion(point)" in javascript
+    assert "state.activeTool === \"fill\"" in javascript
+    assert 'canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none"' in javascript
     assert 'state.labelPixels[change.pixel * 4] = change[key]' in javascript
     assert "exportInBrowser(state.labelPixels" in javascript
     assert 'event.key.toLowerCase() !== "z"' in javascript

@@ -93,9 +93,10 @@
             <button id="mask-remove" class="tool-button active" type="button" data-tool="remove" data-i18n="removeBrush">Remove</button>
             <button id="mask-restore" class="tool-button" type="button" data-tool="restore" data-i18n="restoreBrush">Restore</button>
             <button id="recolour-brush" class="tool-button" type="button" data-tool="recolour" data-i18n="recolourBrush">Recolour</button>
+            <button id="fill-tool" class="tool-button" type="button" data-tool="fill" data-i18n="fillTool">Fill region</button>
             <button id="mask-off" class="tool-button" type="button" data-tool="lug" data-i18n="moveLug">Move lug</button>
           </div>
-          <label class="field recolour-target"><span data-i18n="targetColour">Target filament colour</span><select id="recolour-target"></select></label>
+          <label class="field recolour-target"><span data-i18n="targetColour">Target filament colour</span><span class="colour-target-control"><i id="recolour-swatch" aria-hidden="true"></i><select id="recolour-target"></select></span></label>
           <label class="field brush-size"><span data-i18n="brushSize">Brush size</span><input id="brush-size" type="range" min="2" max="80" step="1" value="18"><output id="brush-size-output">18 px</output></label>
           <div class="history-controls">
             <button id="undo-button" class="secondary" type="button" disabled data-i18n="undo">Undo</button>
@@ -149,6 +150,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=browser-vector-4" type="module"></script>
+  <script src="./app.js?v=v2-tools-2" type="module"></script>
 </body>
 </html>

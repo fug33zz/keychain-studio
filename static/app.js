@@ -41,10 +41,10 @@ const toolTranslations = {
   fr: { maskTools: "Correction de l’illustration", maskHelp: "Peignez pour supprimer les erreurs du fond, restaurer l’analyse d’origine ou attribuer une couleur de filament.", removeBrush: "Supprimer", restoreBrush: "Restaurer", recolourBrush: "Recolorer", moveLug: "Déplacer l’anneau", targetColour: "Couleur de filament cible", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", resetEdits: "Réinitialiser les corrections", noEdits: "Aucune correction pour le moment.", editCount: "{count} action(s) de correction.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", recolourMode: "Pinceau de recoloration actif", lugMode: "Déplacement de l’anneau actif" },
   de: { maskTools: "Motivkorrektur", maskHelp: "Male, um Hintergrundfehler zu entfernen, die ursprüngliche Analyse wiederherzustellen oder eine Filamentfarbe zuzuweisen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", recolourBrush: "Umfärben", moveLug: "Öse bewegen", targetColour: "Zielfilamentfarbe", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", resetEdits: "Alle Korrekturen zurücksetzen", noEdits: "Noch keine Korrekturen.", editCount: "{count} Korrekturschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", recolourMode: "Umfärbepinsel aktiv", lugMode: "Ösenbewegung aktiv" },
 };
-toolTranslations.en.v2Preview = "V2 Preview";
-toolTranslations.es.v2Preview = "Vista previa V2";
-toolTranslations.fr.v2Preview = "Aperçu V2";
-toolTranslations.de.v2Preview = "V2-Vorschau";
+Object.assign(toolTranslations.en, { v2Preview: "V2 Preview", fillTool: "Fill region", fillMode: "Fill tool active: click a connected region" });
+Object.assign(toolTranslations.es, { v2Preview: "Vista previa V2", fillTool: "Rellenar zona", fillMode: "Relleno activo: pulsa una zona conectada" });
+Object.assign(toolTranslations.fr, { v2Preview: "Aperçu V2", fillTool: "Remplir la zone", fillMode: "Remplissage actif : cliquez sur une zone connectée" });
+Object.assign(toolTranslations.de, { v2Preview: "V2-Vorschau", fillTool: "Bereich füllen", fillMode: "Füllwerkzeug aktiv: zusammenhängenden Bereich anklicken" });
 Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
 if (!translations[currentLanguage]) currentLanguage = "en";
@@ -121,7 +121,7 @@ async function loadLabelPixels(url) {
 
 function analyseInBrowser(file, colourCount) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./browser-engine.worker.js", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./browser-engine.worker.js?v=analysis-2", import.meta.url), { type: "module" });
     worker.addEventListener("message", (event) => {
       worker.terminate();
       if (event.data.ok) resolve(event.data.result);
@@ -244,14 +244,16 @@ function drawPreview() {
   context.strokeStyle = "rgba(23,33,28,.6)"; context.lineWidth = 2 * (window.devicePixelRatio || 1); context.stroke();
   state.transform = { left, top, width, height, cx, cy, outerRadius };
   if (state.brushHover && state.activeTool !== "lug") {
-    const radius = Number($("#brush-size").value) * scale / 2;
+    const radius = state.activeTool === "fill" ? 9 * (window.devicePixelRatio || 1) : Number($("#brush-size").value) * scale / 2;
+    const target = state.palette.find((item) => item.id === Number($("#recolour-target").value));
     context.beginPath();
     context.arc(state.brushHover.x, state.brushHover.y, radius, 0, Math.PI * 2);
-    context.fillStyle = state.activeTool === "remove" ? "rgba(165,46,46,.16)" : state.activeTool === "recolour" ? "rgba(50,90,180,.16)" : "rgba(25,115,74,.16)";
+    context.fillStyle = state.activeTool === "remove" ? "rgba(255,255,255,.72)" : state.activeTool === "restore" ? "rgba(25,115,74,.35)" : target?.hex || "rgba(50,90,180,.5)";
     context.fill();
-    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : state.activeTool === "recolour" ? "#325ab4" : "#19734a";
-    context.lineWidth = 2 * (window.devicePixelRatio || 1);
+    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : "#17211c";
+    context.lineWidth = 2.5 * (window.devicePixelRatio || 1);
     context.stroke();
+    context.beginPath(); context.arc(state.brushHover.x, state.brushHover.y, 2 * (window.devicePixelRatio || 1), 0, Math.PI * 2); context.fillStyle = "white"; context.fill();
   }
   updateDimensionSummary();
 }
@@ -284,6 +286,7 @@ function renderPalette() {
   });
   lugSelect.value = String(state.project.lug_colour_id);
   recolourSelect.value = previousRecolour || String(state.project.lug_colour_id);
+  updateRecolourSwatch();
 }
 
 function updateDimensionSummary() {
@@ -333,7 +336,13 @@ function updateEditorControls() {
   $("#redo-button").disabled = state.redoStack.length === 0;
   $("#reset-edits").disabled = state.undoStack.length === 0;
   if ($("#edit-status")) $("#edit-status").textContent = state.undoStack.length ? t("editCount", { count: state.undoStack.length }) : t("noEdits");
-  canvas.style.cursor = state.activeTool === "lug" ? "grab" : "crosshair";
+  canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none";
+}
+
+function updateRecolourSwatch() {
+  const target = state.palette.find((item) => item.id === Number($("#recolour-target").value));
+  $("#recolour-swatch").style.backgroundColor = target?.hex || "transparent";
+  drawPreview();
 }
 
 function labelPoint(point) {
@@ -378,6 +387,33 @@ function paintLine(point) {
     const canvasPoint = { x: state.transform.left + x / state.labelWidth * state.transform.width, y: state.transform.top + y / state.labelHeight * state.transform.height };
     paintAt(canvasPoint);
   }
+}
+
+function fillRegion(point) {
+  const start = labelPoint(point);
+  if (!start) return;
+  const startPixel = start.y * state.labelWidth + start.x;
+  const source = state.labelPixels[startPixel * 4];
+  const target = Number($("#recolour-target").value);
+  if (source === target) return;
+  const seen = new Uint8Array(state.labelWidth * state.labelHeight);
+  const queue = new Int32Array(seen.length);
+  const changes = [];
+  let head = 0, tail = 0;
+  seen[startPixel] = 1; queue[tail++] = startPixel;
+  while (head < tail) {
+    const pixel = queue[head++], x = pixel % state.labelWidth;
+    if (state.labelPixels[pixel * 4] !== source) continue;
+    changes.push({ pixel, before: source, after: target });
+    const neighbours = [pixel - state.labelWidth, pixel + state.labelWidth];
+    if (x) neighbours.push(pixel - 1); if (x + 1 < state.labelWidth) neighbours.push(pixel + 1);
+    for (const next of neighbours) if (next >= 0 && next < seen.length && !seen[next] && state.labelPixels[next * 4] === source) { seen[next] = 1; queue[tail++] = next; }
+  }
+  if (!changes.length) return;
+  state.undoStack.push(changes);
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  applyHistory(changes, "after");
 }
 
 function finishStroke() {
@@ -428,6 +464,10 @@ function resetEdits() {
 canvas.addEventListener("pointerdown", (event) => {
   if (!state.transform) return;
   const point = canvasPoint(event);
+  if (state.activeTool === "fill") {
+    fillRegion(point);
+    return;
+  }
   if (state.activeTool !== "lug") {
     state.activeStroke = { changes: new Map(), last: null };
     canvas.setPointerCapture(event.pointerId);
@@ -511,11 +551,12 @@ window.addEventListener("resize", drawPreview);
 $("#language-select").addEventListener("change", (event) => applyLanguage(event.target.value));
 document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => {
   state.activeTool = button.dataset.tool;
-  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : state.activeTool === "recolour" ? "recolourMode" : "lugMode"));
+  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : state.activeTool === "recolour" ? "recolourMode" : state.activeTool === "fill" ? "fillMode" : "lugMode"));
   updateEditorControls();
   drawPreview();
 }));
 $("#brush-size").addEventListener("input", (event) => { $("#brush-size-output").textContent = `${event.target.value} px`; drawPreview(); });
+$("#recolour-target").addEventListener("change", updateRecolourSwatch);
 $("#undo-button").addEventListener("click", undoEdit);
 $("#redo-button").addEventListener("click", redoEdit);
 $("#reset-edits").addEventListener("click", resetEdits);
