@@ -23,8 +23,27 @@ const canvas = $("#preview-canvas");
 const context = canvas.getContext("2d");
 const message = $("#message");
 const browserBuild = "vector-4";
+const translations = {
+  en: { flag: "🇬🇧", status: "Browser-only", heroEyebrow: "Artwork to manufacturing geometry", heroTitle: "Turn a flat illustration into a multicolour keychain.", heroText: "Reduce colours, place the lug, set the physical dimensions, and export aligned bodies for multicolour FDM printing.", stepUpload: "Upload artwork", stepColours: "Refine colours", stepGeometry: "Configure geometry", stepExport: "Export & validate", dropArtwork: "Drop artwork here", fileTypes: "PNG, JPEG or WebP · up to 15 MB", chooseImage: "Choose image", chooseAnother: "Choose another image", colourCount: "Initial colour count", analyse: "Analyse artwork", privacy: "Your artwork stays in this browser and is not uploaded. Background removal works best with transparent or uniform backgrounds.", projectEditor: "Project editor", setup: "Keychain setup", palette: "Filament palette", dimensions: "Dimensions", artworkHeight: "Artwork height", artworkDepth: "Artwork depth", backingDepth: "Backing depth", lugDepth: "Lug depth", matchingEdge: "Matching edge", keyringLug: "Keyring lug", dragRing: "Drag the ring directly on the preview.", holeDiameter: "Hole diameter", holeWall: "Wall around hole", lugFilament: "Lug filament", estimatedBody: "Estimated body", validateExport: "Validate & export", downloadHelp: "Downloads a multibody 3MF for slicer inspection.", frontArtwork: "Front artwork", dragLug: "Drag the lug to reposition it", faceDown: "Face-down manufacturing view", colour: "Colour", ready: "Ready to analyse", analysing: "Analysing…", building: "Building geometry…", constructing: "Constructing shared boundaries and validating meshes…", selectImage: "Please choose a PNG, JPEG, or WebP image.", exportDone: "3MF downloaded in {time} ms: {bodies} bodies and {triangles} triangles. Inspect it in your slicer before printing." },
+  es: { flag: "🇪🇸", status: "Solo navegador", heroEyebrow: "Del diseño a la geometría de fabricación", heroTitle: "Convierte una ilustración plana en un llavero multicolor.", heroText: "Reduce colores, coloca la anilla, define las dimensiones físicas y exporta cuerpos alineados para impresión FDM multicolor.", stepUpload: "Subir diseño", stepColours: "Ajustar colores", stepGeometry: "Configurar geometría", stepExport: "Exportar y validar", dropArtwork: "Suelta aquí el diseño", fileTypes: "PNG, JPEG o WebP · hasta 15 MB", chooseImage: "Elegir imagen", chooseAnother: "Elegir otra imagen", colourCount: "Número inicial de colores", analyse: "Analizar diseño", privacy: "Tu diseño permanece en este navegador y no se sube. La eliminación del fondo funciona mejor con fondos transparentes o uniformes.", projectEditor: "Editor del proyecto", setup: "Configuración del llavero", palette: "Paleta de filamentos", dimensions: "Dimensiones", artworkHeight: "Altura del diseño", artworkDepth: "Grosor del diseño", backingDepth: "Grosor trasero", lugDepth: "Grosor de la anilla", matchingEdge: "Borde coincidente", keyringLug: "Anilla del llavero", dragRing: "Arrastra la anilla directamente en la vista previa.", holeDiameter: "Diámetro del agujero", holeWall: "Pared alrededor del agujero", lugFilament: "Filamento de la anilla", estimatedBody: "Cuerpo estimado", validateExport: "Validar y exportar", downloadHelp: "Descarga un 3MF multicuerpo para revisarlo en el laminador.", frontArtwork: "Diseño frontal", dragLug: "Arrastra la anilla para recolocarla", faceDown: "Vista de fabricación boca abajo", colour: "Color", ready: "Listo para analizar", analysing: "Analizando…", building: "Creando geometría…", constructing: "Construyendo límites compartidos y validando mallas…", selectImage: "Elige una imagen PNG, JPEG o WebP.", exportDone: "3MF descargado en {time} ms: {bodies} cuerpos y {triangles} triángulos. Revísalo en el laminador antes de imprimir." },
+  fr: { flag: "🇫🇷", status: "Dans le navigateur", heroEyebrow: "De l’illustration à la géométrie de fabrication", heroTitle: "Transformez une illustration plane en porte-clés multicolore.", heroText: "Réduisez les couleurs, placez l’anneau, réglez les dimensions et exportez des corps alignés pour l’impression FDM multicolore.", stepUpload: "Importer l’image", stepColours: "Ajuster les couleurs", stepGeometry: "Configurer la géométrie", stepExport: "Exporter et valider", dropArtwork: "Déposez l’image ici", fileTypes: "PNG, JPEG ou WebP · jusqu’à 15 Mo", chooseImage: "Choisir une image", chooseAnother: "Choisir une autre image", colourCount: "Nombre initial de couleurs", analyse: "Analyser l’image", privacy: "Votre image reste dans ce navigateur et n’est pas envoyée. La suppression du fond fonctionne mieux avec un fond transparent ou uniforme.", projectEditor: "Éditeur de projet", setup: "Configuration du porte-clés", palette: "Palette de filaments", dimensions: "Dimensions", artworkHeight: "Hauteur de l’image", artworkDepth: "Épaisseur de l’image", backingDepth: "Épaisseur du dos", lugDepth: "Épaisseur de l’anneau", matchingEdge: "Bord assorti", keyringLug: "Anneau du porte-clés", dragRing: "Faites glisser l’anneau dans l’aperçu.", holeDiameter: "Diamètre du trou", holeWall: "Paroi autour du trou", lugFilament: "Filament de l’anneau", estimatedBody: "Corps estimé", validateExport: "Valider et exporter", downloadHelp: "Télécharge un fichier 3MF multicorps à inspecter dans le trancheur.", frontArtwork: "Illustration avant", dragLug: "Faites glisser l’anneau pour le repositionner", faceDown: "Vue de fabrication face contre plateau", colour: "Couleur", ready: "Prêt à analyser", analysing: "Analyse…", building: "Création de la géométrie…", constructing: "Construction des limites partagées et validation des maillages…", selectImage: "Choisissez une image PNG, JPEG ou WebP.", exportDone: "3MF téléchargé en {time} ms : {bodies} corps et {triangles} triangles. Inspectez-le dans le trancheur avant impression." },
+  de: { flag: "🇩🇪", status: "Nur im Browser", heroEyebrow: "Vom Motiv zur Fertigungsgeometrie", heroTitle: "Verwandle eine flache Illustration in einen mehrfarbigen Schlüsselanhänger.", heroText: "Farben reduzieren, Öse platzieren, Abmessungen festlegen und ausgerichtete Körper für den mehrfarbigen FDM-Druck exportieren.", stepUpload: "Motiv hochladen", stepColours: "Farben anpassen", stepGeometry: "Geometrie einstellen", stepExport: "Exportieren und prüfen", dropArtwork: "Motiv hier ablegen", fileTypes: "PNG, JPEG oder WebP · bis 15 MB", chooseImage: "Bild auswählen", chooseAnother: "Anderes Bild auswählen", colourCount: "Anfängliche Farbanzahl", analyse: "Motiv analysieren", privacy: "Dein Motiv bleibt in diesem Browser und wird nicht hochgeladen. Die Hintergrundentfernung funktioniert am besten bei transparenten oder einfarbigen Hintergründen.", projectEditor: "Projekteditor", setup: "Schlüsselanhänger einrichten", palette: "Filamentpalette", dimensions: "Abmessungen", artworkHeight: "Motivhöhe", artworkDepth: "Motivstärke", backingDepth: "Rückseitenstärke", lugDepth: "Ösenstärke", matchingEdge: "Passender Rand", keyringLug: "Schlüsselringöse", dragRing: "Ziehe die Öse direkt in der Vorschau.", holeDiameter: "Lochdurchmesser", holeWall: "Wand um das Loch", lugFilament: "Ösenfilament", estimatedBody: "Geschätzter Körper", validateExport: "Prüfen und exportieren", downloadHelp: "Lädt eine Mehrkörper-3MF zur Prüfung im Slicer herunter.", frontArtwork: "Vorderes Motiv", dragLug: "Ziehe die Öse an die gewünschte Position", faceDown: "Fertigungsansicht mit Sichtseite nach unten", colour: "Farbe", ready: "Bereit zur Analyse", analysing: "Analyse läuft…", building: "Geometrie wird erstellt…", constructing: "Gemeinsame Grenzen werden erstellt und Netze geprüft…", selectImage: "Bitte wähle ein PNG-, JPEG- oder WebP-Bild.", exportDone: "3MF in {time} ms heruntergeladen: {bodies} Körper und {triangles} Dreiecke. Vor dem Drucken im Slicer prüfen." },
+};
+let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
+if (!translations[currentLanguage]) currentLanguage = "en";
+const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), translations[currentLanguage][key] || translations.en[key] || key);
 
-$(".status-pill").lastChild.textContent = ` Browser-only · ${browserBuild}`;
+function applyLanguage(language) {
+  currentLanguage = translations[language] ? language : "en";
+  localStorage.setItem("keychain-language", currentLanguage);
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  $("#language-select").value = currentLanguage;
+  $("#language-flag").textContent = translations[currentLanguage].flag;
+  uploadForm.querySelector("button[type=submit]").dataset.label = t("analyse");
+  $("#export-button").dataset.label = t("validateExport");
+  if (state.project) renderPalette();
+}
 
 function setMessage(text, kind = "") {
   message.textContent = text;
@@ -46,7 +65,7 @@ function readableFileSize(bytes) {
 function showSelectedFile(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) {
-    alert("Please choose a PNG, JPEG, or WebP image.");
+    alert(t("selectImage"));
     fileInput.value = "";
     return;
   }
@@ -54,7 +73,7 @@ function showSelectedFile(file) {
   state.uploadPreviewUrl = URL.createObjectURL(file);
   uploadPreviewImage.src = state.uploadPreviewUrl;
   $("#upload-filename").textContent = file.name;
-  $("#upload-file-meta").textContent = `${readableFileSize(file.size)} · Ready to analyse`;
+  $("#upload-file-meta").textContent = `${readableFileSize(file.size)} · ${t("ready")}`;
   emptyUploadState.classList.add("hidden");
   uploadPreview.classList.remove("hidden");
 }
@@ -215,9 +234,10 @@ function renderPalette() {
   list.replaceChildren();
   lugSelect.replaceChildren();
   state.palette.forEach((item) => {
+    const displayName = `${t("colour")} ${item.id}`;
     const row = document.createElement("div");
     row.className = "palette-item";
-    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${item.name}"><div class="palette-name"><strong>${item.name}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span>`;
+    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${displayName}"><div class="palette-name"><strong>${displayName}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => {
       item.hex = input.value.toUpperCase();
@@ -227,7 +247,7 @@ function renderPalette() {
     list.append(row);
     const option = document.createElement("option");
     option.value = item.id;
-    option.textContent = `${item.name} · ${item.hex}`;
+    option.textContent = `${displayName} · ${item.hex}`;
     lugSelect.append(option);
   });
   lugSelect.value = String(state.project.lug_colour_id);
@@ -245,7 +265,7 @@ async function analyseArtwork(event) {
   event.preventDefault();
   if (!fileInput.files.length) return;
   const button = uploadForm.querySelector("button[type=submit]");
-  setBusy(button, true, "Analysing…");
+  setBusy(button, true, t("analysing"));
   try {
     const result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
     state.labelPixels = result.labels;
@@ -291,8 +311,8 @@ canvas.addEventListener("pointerup", () => { state.draggingLug = false; });
 
 async function exportProject() {
   const button = $("#export-button");
-  setBusy(button, true, "Building geometry…");
-  setMessage("Constructing shared boundaries and validating meshes…");
+  setBusy(button, true, t("building"));
+  setMessage(t("constructing"));
   const payload = {
     palette: state.palette.map(({ id, name, hex }) => ({ id, name, hex })),
     target_height_mm: Number($("#target-height").value),
@@ -315,7 +335,7 @@ async function exportProject() {
     link.download = "KEYCHAIN_STUDIO.3mf";
     link.click();
     URL.revokeObjectURL(link.href);
-    setMessage(`3MF downloaded in ${result.summary.elapsed_ms} ms: ${result.summary.body_count} bodies and ${result.summary.triangle_count.toLocaleString()} triangles. Inspect it in your slicer before printing.`, "success");
+    setMessage(t("exportDone", { time: result.summary.elapsed_ms, bodies: result.summary.body_count, triangles: result.summary.triangle_count.toLocaleString(currentLanguage) }), "success");
   } catch (error) {
     setMessage(error.message, "error");
   } finally {
@@ -341,3 +361,5 @@ dropZone.addEventListener("drop", (event) => {
   }
 });
 window.addEventListener("resize", drawPreview);
+$("#language-select").addEventListener("change", (event) => applyLanguage(event.target.value));
+applyLanguage(currentLanguage);
