@@ -17,6 +17,7 @@ const state = {
 };
 
 const $ = (selector) => document.querySelector(selector);
+const setDisabled = (selector, disabled) => { const element = $(selector); if (element) element.disabled = disabled; };
 const uploadView = $("#upload-view");
 const studioView = $("#studio-view");
 const uploadForm = $("#upload-form");
@@ -285,8 +286,8 @@ function renderPalette() {
       row.querySelector("small").textContent = item.hex;
       drawPreview();
     });
-    row.querySelector(".palette-remove").disabled = state.palette.length <= 2;
-    row.querySelector(".palette-remove").addEventListener("click", () => removeFilament(item.id));
+    const removeButton = row.querySelector(".palette-remove");
+    if (removeButton) { removeButton.disabled = state.palette.length <= 2; removeButton.addEventListener("click", () => removeFilament(item.id)); }
     list.append(row);
     const option = document.createElement("option");
     option.value = item.id;
@@ -296,7 +297,7 @@ function renderPalette() {
   });
   lugSelect.value = String(state.project.lug_colour_id);
   recolourSelect.value = previousRecolour || String(state.project.lug_colour_id);
-  $("#add-filament").disabled = state.palette.length >= 8;
+  setDisabled("#add-filament", state.palette.length >= 8);
   updateRecolourSwatch();
 }
 
@@ -376,9 +377,9 @@ function canvasPoint(event) {
 
 function updateEditorControls() {
   document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("active", button.dataset.tool === state.activeTool));
-  $("#undo-button").disabled = state.undoStack.length === 0;
-  $("#redo-button").disabled = state.redoStack.length === 0;
-  $("#reset-edits").disabled = state.undoStack.length === 0;
+  setDisabled("#undo-button", state.undoStack.length === 0);
+  setDisabled("#redo-button", state.redoStack.length === 0);
+  setDisabled("#reset-edits", state.undoStack.length === 0);
   if ($("#edit-status")) $("#edit-status").textContent = state.undoStack.length ? t("editCount", { count: state.undoStack.length }) : t("noEdits");
   canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none";
 }
@@ -608,7 +609,7 @@ document.querySelectorAll("[data-tool]").forEach((button) => button.addEventList
 }));
 $("#brush-size").addEventListener("input", (event) => { $("#brush-size-output").textContent = `${event.target.value} px`; drawPreview(); });
 $("#recolour-target").addEventListener("change", updateRecolourSwatch);
-$("#add-filament").addEventListener("click", addFilament);
+$("#add-filament")?.addEventListener("click", addFilament);
 $("#undo-button").addEventListener("click", undoEdit);
 $("#redo-button").addEventListener("click", redoEdit);
 $("#reset-edits").addEventListener("click", resetEdits);
