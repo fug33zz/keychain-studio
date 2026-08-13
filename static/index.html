@@ -13,6 +13,7 @@
       <span><strong>Keychain</strong> Studio</span>
     </a>
     <div class="topbar-actions">
+      <span class="preview-pill" data-i18n="v2Preview">V2 Preview</span>
       <span class="status-pill"><i></i><span data-i18n="status">Browser-only</span></span>
       <label class="language-picker" for="language-select">
         <span id="language-flag" aria-hidden="true">🇬🇧</span>
@@ -83,6 +84,27 @@
         <details open>
           <summary data-i18n="palette">Filament palette</summary>
           <div id="palette-list" class="palette-list"></div>
+          <button id="add-filament" class="secondary wide palette-add" type="button" data-i18n="addFilament">Add filament</button>
+        </details>
+
+        <details open>
+          <summary data-i18n="maskTools">Background cleanup</summary>
+          <p class="hint" data-i18n="maskHelp">Paint on the preview to remove background mistakes or restore the original analysed artwork.</p>
+          <div class="tool-grid" role="group" aria-label="Artwork correction tools">
+            <button id="mask-remove" class="tool-button active" type="button" data-tool="remove" data-i18n="removeBrush">Remove</button>
+            <button id="mask-restore" class="tool-button" type="button" data-tool="restore" data-i18n="restoreBrush">Restore</button>
+            <button id="recolour-brush" class="tool-button" type="button" data-tool="recolour" data-i18n="recolourBrush">Recolour</button>
+            <button id="fill-tool" class="tool-button" type="button" data-tool="fill" data-i18n="fillTool">Fill region</button>
+            <button id="mask-off" class="tool-button" type="button" data-tool="lug" data-i18n="moveLug">Move lug</button>
+          </div>
+          <label class="field recolour-target"><span data-i18n="targetColour">Target filament colour</span><span class="colour-target-control"><i id="recolour-swatch" aria-hidden="true"></i><select id="recolour-target"></select></span></label>
+          <label class="field brush-size"><span data-i18n="brushSize">Brush size</span><input id="brush-size" type="range" min="2" max="80" step="1" value="18"><output id="brush-size-output">18 px</output></label>
+          <div class="history-controls">
+            <button id="undo-button" class="secondary" type="button" disabled data-i18n="undo">Undo</button>
+            <button id="redo-button" class="secondary" type="button" disabled data-i18n="redo">Redo</button>
+          </div>
+          <button id="reset-edits" class="text-button" type="button" disabled data-i18n="resetEdits">Reset all corrections</button>
+          <p id="edit-status" class="hint edit-status" data-i18n="noEdits">No cleanup edits yet.</p>
         </details>
 
         <details open>
@@ -129,6 +151,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=browser-vector-4" type="module"></script>
+  <script src="./app.js?v=v2-tools-5" type="module"></script>
 </body>
 </html>

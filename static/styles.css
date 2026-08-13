@@ -23,6 +23,7 @@ button { cursor: pointer; }
 .status-pill { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .status-pill i { width: 8px; height: 8px; border-radius: 50%; background: #28b26d; box-shadow: 0 0 0 4px #dff6e9; }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
+.preview-pill { padding: 5px 9px; border-radius: 999px; color: #714b00; background: #fff0b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .language-picker { display: flex; align-items: center; gap: 7px; }
 .language-picker > span { font-size: 20px; line-height: 1; }
 .language-picker select { width: auto; min-height: 38px; padding: 7px 30px 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
@@ -76,12 +77,29 @@ details { padding: 18px 0; border-top: 1px solid var(--line); }
 summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
 .hint { margin: -8px 0 14px; color: var(--muted); font-size: 12px; }
 .palette-list { display: grid; gap: 9px; }
-.palette-item { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 11px; }
+.palette-item { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 11px; }
 .palette-item input[type="color"] { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: transparent; }
 .palette-name { min-width: 0; }
 .palette-name strong, .palette-name small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .palette-name small { color: var(--muted); font-size: 11px; }
 .palette-area { color: var(--muted); font-size: 11px; }
+.palette-remove { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; color: #a52e2e; background: #f8e9e6; font-weight: 900; }
+.palette-remove:disabled { opacity: .35; cursor: default; }
+.palette-add { margin-top: 10px; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.tool-button { min-height: 38px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tool-button.active { border-color: var(--green); color: white; background: var(--green); }
+.recolour-target { margin-top: 12px; }
+.colour-target-control { display: grid; grid-template-columns: 46px 1fr; gap: 8px; align-items: stretch; }
+.colour-target-control > i { display: block; min-height: 42px; border: 1px solid var(--line); border-radius: 10px; box-shadow: inset 0 0 0 3px white; }
+.brush-size { position: relative; margin-top: 14px; }
+.brush-size input { padding: 0; accent-color: var(--green); }
+.brush-size output { position: absolute; right: 0; top: 0; color: var(--muted); font-size: 11px; }
+.history-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.history-controls button:disabled { opacity: .45; cursor: default; }
+.text-button { width: 100%; margin-top: 9px; padding: 5px; border: 0; color: var(--muted); background: transparent; font-size: 11px; text-decoration: underline; }
+.text-button:disabled { opacity: .4; cursor: default; }
+.edit-status { margin: 10px 0 0; }
 .export-panel { position: sticky; bottom: -28px; margin: 4px -28px -28px; padding: 20px 28px 26px; border-top: 1px solid var(--line); background: rgba(255, 254, 249, .96); backdrop-filter: blur(10px); }
 .dimension-summary { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; }
 .dimension-summary span { color: var(--muted); }
@@ -108,6 +126,7 @@ summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
 
 @media (max-width: 520px) {
   .status-pill { display: none; }
+  .preview-pill { display: none; }
   .topbar { padding: 0 16px; }
   .language-picker select { max-width: 135px; }
   .upload-preview { grid-template-columns: 1fr; }

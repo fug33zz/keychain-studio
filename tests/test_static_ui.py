@@ -22,11 +22,11 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     worker = (ROOT / "static/browser-engine.worker.js").read_text(encoding="utf-8")
     assert 'fetch("/api/analyse"' not in javascript
     assert '/api/projects/' not in javascript
-    assert 'new URL("./browser-engine.worker.js", import.meta.url)' in javascript
+    assert 'new URL("./browser-engine.worker.js?v=analysis-2", import.meta.url)' in javascript
     assert 'browserBuild = "vector-4"' in javascript
     assert 'new URL(`./browser-export.worker.js?v=${browserBuild}`, import.meta.url)' in javascript
     assert "exporter.create3mf" in javascript
-    assert 'src="./app.js?v=browser-vector-4"' in html
+    assert 'src="./app.js?v=v2-tools-5"' in html
     assert 'href="./styles.css"' in html
     assert "is not uploaded" in html
     assert "createImageBitmap(file)" in worker
@@ -44,6 +44,7 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     assert "crc32" in export_worker
     assert "traceLabelContours" in export_worker
     assert "new CrossSection" in export_worker
+    assert "const activePalette = settings.palette.filter" in export_worker
     assert ".simplify(0.12)" in export_worker
 
 
@@ -60,3 +61,36 @@ def test_language_picker_supports_four_persistent_languages() -> None:
     assert 'document.documentElement.lang = currentLanguage' in javascript
     assert 'data-i18n="heroTitle"' in html
     assert ".language-picker" in styles
+
+
+def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    assert 'id="mask-remove"' in html
+    assert 'id="mask-restore"' in html
+    assert 'id="recolour-brush"' in html
+    assert 'id="recolour-target"' in html
+    assert 'id="recolour-swatch"' in html
+    assert 'id="fill-tool"' in html
+    assert 'id="mask-off"' in html
+    assert 'id="undo-button"' in html
+    assert 'id="redo-button"' in html
+    assert 'id="reset-edits"' in html
+    assert "originalLabelPixels: null" in javascript
+    assert "changes: new Map()" in javascript
+    assert "if (state.undoStack.length > 50)" in javascript
+    assert 'state.labelPixels[offset] = next' in javascript
+    assert 'Number($("#recolour-target").value)' in javascript
+    assert "function fillRegion(point)" in javascript
+    assert "state.activeTool === \"fill\"" in javascript
+    assert 'canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none"' in javascript
+    assert 'if (!state.draggingLug) {\n    drawPreview();' in javascript
+    assert 'action.pixels.forEach' in javascript
+    assert "exportInBrowser(state.labelPixels" in javascript
+    assert 'event.key.toLowerCase() !== "z"' in javascript
+    assert "function resetEdits()" in javascript
+    assert "function addFilament()" in javascript
+    assert "function removeFilament(id)" in javascript
+    assert "paletteBefore" in javascript
+    assert "const setDisabled" in javascript
+    assert 'state.originalLabelPixels[offset]' in javascript

@@ -2,15 +2,22 @@ const state = {
   project: null,
   palette: [],
   labelPixels: null,
+  originalLabelPixels: null,
   labelWidth: 0,
   labelHeight: 0,
   lugX: 0.22,
   lugY: 0.04,
   draggingLug: false,
   transform: null,
+  activeTool: "remove",
+  brushHover: null,
+  activeStroke: null,
+  undoStack: [],
+  redoStack: [],
 };
 
 const $ = (selector) => document.querySelector(selector);
+const setDisabled = (selector, disabled) => { const element = $(selector); if (element) element.disabled = disabled; };
 const uploadView = $("#upload-view");
 const studioView = $("#studio-view");
 const uploadForm = $("#upload-form");
@@ -29,6 +36,21 @@ const translations = {
   fr: { flag: "🇫🇷", status: "Dans le navigateur", heroEyebrow: "De l’illustration à la géométrie de fabrication", heroTitle: "Transformez une illustration plane en porte-clés multicolore.", heroText: "Réduisez les couleurs, placez l’anneau, réglez les dimensions et exportez des corps alignés pour l’impression FDM multicolore.", stepUpload: "Importer l’image", stepColours: "Ajuster les couleurs", stepGeometry: "Configurer la géométrie", stepExport: "Exporter et valider", dropArtwork: "Déposez l’image ici", fileTypes: "PNG, JPEG ou WebP · jusqu’à 15 Mo", chooseImage: "Choisir une image", chooseAnother: "Choisir une autre image", colourCount: "Nombre initial de couleurs", analyse: "Analyser l’image", privacy: "Votre image reste dans ce navigateur et n’est pas envoyée. La suppression du fond fonctionne mieux avec un fond transparent ou uniforme.", projectEditor: "Éditeur de projet", setup: "Configuration du porte-clés", palette: "Palette de filaments", dimensions: "Dimensions", artworkHeight: "Hauteur de l’image", artworkDepth: "Épaisseur de l’image", backingDepth: "Épaisseur du dos", lugDepth: "Épaisseur de l’anneau", matchingEdge: "Bord assorti", keyringLug: "Anneau du porte-clés", dragRing: "Faites glisser l’anneau dans l’aperçu.", holeDiameter: "Diamètre du trou", holeWall: "Paroi autour du trou", lugFilament: "Filament de l’anneau", estimatedBody: "Corps estimé", validateExport: "Valider et exporter", downloadHelp: "Télécharge un fichier 3MF multicorps à inspecter dans le trancheur.", frontArtwork: "Illustration avant", dragLug: "Faites glisser l’anneau pour le repositionner", faceDown: "Vue de fabrication face contre plateau", colour: "Couleur", ready: "Prêt à analyser", analysing: "Analyse…", building: "Création de la géométrie…", constructing: "Construction des limites partagées et validation des maillages…", selectImage: "Choisissez une image PNG, JPEG ou WebP.", exportDone: "3MF téléchargé en {time} ms : {bodies} corps et {triangles} triangles. Inspectez-le dans le trancheur avant impression." },
   de: { flag: "🇩🇪", status: "Nur im Browser", heroEyebrow: "Vom Motiv zur Fertigungsgeometrie", heroTitle: "Verwandle eine flache Illustration in einen mehrfarbigen Schlüsselanhänger.", heroText: "Farben reduzieren, Öse platzieren, Abmessungen festlegen und ausgerichtete Körper für den mehrfarbigen FDM-Druck exportieren.", stepUpload: "Motiv hochladen", stepColours: "Farben anpassen", stepGeometry: "Geometrie einstellen", stepExport: "Exportieren und prüfen", dropArtwork: "Motiv hier ablegen", fileTypes: "PNG, JPEG oder WebP · bis 15 MB", chooseImage: "Bild auswählen", chooseAnother: "Anderes Bild auswählen", colourCount: "Anfängliche Farbanzahl", analyse: "Motiv analysieren", privacy: "Dein Motiv bleibt in diesem Browser und wird nicht hochgeladen. Die Hintergrundentfernung funktioniert am besten bei transparenten oder einfarbigen Hintergründen.", projectEditor: "Projekteditor", setup: "Schlüsselanhänger einrichten", palette: "Filamentpalette", dimensions: "Abmessungen", artworkHeight: "Motivhöhe", artworkDepth: "Motivstärke", backingDepth: "Rückseitenstärke", lugDepth: "Ösenstärke", matchingEdge: "Passender Rand", keyringLug: "Schlüsselringöse", dragRing: "Ziehe die Öse direkt in der Vorschau.", holeDiameter: "Lochdurchmesser", holeWall: "Wand um das Loch", lugFilament: "Ösenfilament", estimatedBody: "Geschätzter Körper", validateExport: "Prüfen und exportieren", downloadHelp: "Lädt eine Mehrkörper-3MF zur Prüfung im Slicer herunter.", frontArtwork: "Vorderes Motiv", dragLug: "Ziehe die Öse an die gewünschte Position", faceDown: "Fertigungsansicht mit Sichtseite nach unten", colour: "Farbe", ready: "Bereit zur Analyse", analysing: "Analyse läuft…", building: "Geometrie wird erstellt…", constructing: "Gemeinsame Grenzen werden erstellt und Netze geprüft…", selectImage: "Bitte wähle ein PNG-, JPEG- oder WebP-Bild.", exportDone: "3MF in {time} ms heruntergeladen: {bodies} Körper und {triangles} Dreiecke. Vor dem Drucken im Slicer prüfen." },
 };
+const toolTranslations = {
+  en: { maskTools: "Artwork correction", maskHelp: "Paint to remove background mistakes, restore the original analysis, or assign a filament colour.", removeBrush: "Remove", restoreBrush: "Restore", recolourBrush: "Recolour", moveLug: "Move lug", targetColour: "Target filament colour", brushSize: "Brush size", undo: "Undo", redo: "Redo", resetEdits: "Reset all corrections", noEdits: "No correction edits yet.", editCount: "{count} correction action(s).", removeMode: "Remove brush active", restoreMode: "Restore brush active", recolourMode: "Recolour brush active", lugMode: "Lug movement active" },
+  es: { maskTools: "Corrección del diseño", maskHelp: "Pinta para eliminar errores del fondo, restaurar el análisis original o asignar un color de filamento.", removeBrush: "Eliminar", restoreBrush: "Restaurar", recolourBrush: "Recolorear", moveLug: "Mover anilla", targetColour: "Color de filamento objetivo", brushSize: "Tamaño del pincel", undo: "Deshacer", redo: "Rehacer", resetEdits: "Restablecer correcciones", noEdits: "Aún no hay correcciones.", editCount: "{count} acción(es) de corrección.", removeMode: "Pincel de eliminación activo", restoreMode: "Pincel de restauración activo", recolourMode: "Pincel de recoloreado activo", lugMode: "Movimiento de anilla activo" },
+  fr: { maskTools: "Correction de l’illustration", maskHelp: "Peignez pour supprimer les erreurs du fond, restaurer l’analyse d’origine ou attribuer une couleur de filament.", removeBrush: "Supprimer", restoreBrush: "Restaurer", recolourBrush: "Recolorer", moveLug: "Déplacer l’anneau", targetColour: "Couleur de filament cible", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", resetEdits: "Réinitialiser les corrections", noEdits: "Aucune correction pour le moment.", editCount: "{count} action(s) de correction.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", recolourMode: "Pinceau de recoloration actif", lugMode: "Déplacement de l’anneau actif" },
+  de: { maskTools: "Motivkorrektur", maskHelp: "Male, um Hintergrundfehler zu entfernen, die ursprüngliche Analyse wiederherzustellen oder eine Filamentfarbe zuzuweisen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", recolourBrush: "Umfärben", moveLug: "Öse bewegen", targetColour: "Zielfilamentfarbe", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", resetEdits: "Alle Korrekturen zurücksetzen", noEdits: "Noch keine Korrekturen.", editCount: "{count} Korrekturschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", recolourMode: "Umfärbepinsel aktiv", lugMode: "Ösenbewegung aktiv" },
+};
+Object.assign(toolTranslations.en, { v2Preview: "V2 Preview", fillTool: "Fill region", fillMode: "Fill tool active: click a connected region" });
+Object.assign(toolTranslations.es, { v2Preview: "Vista previa V2", fillTool: "Rellenar zona", fillMode: "Relleno activo: pulsa una zona conectada" });
+Object.assign(toolTranslations.fr, { v2Preview: "Aperçu V2", fillTool: "Remplir la zone", fillMode: "Remplissage actif : cliquez sur une zone connectée" });
+Object.assign(toolTranslations.de, { v2Preview: "V2-Vorschau", fillTool: "Bereich füllen", fillMode: "Füllwerkzeug aktiv: zusammenhängenden Bereich anklicken" });
+Object.assign(toolTranslations.en, { addFilament: "Add filament", removeFilament: "Remove filament", filamentLimit: "A maximum of 8 filaments is supported.", filamentMinimum: "At least 2 filaments are required." });
+Object.assign(toolTranslations.es, { addFilament: "Añadir filamento", removeFilament: "Eliminar filamento", filamentLimit: "Se admite un máximo de 8 filamentos.", filamentMinimum: "Se necesitan al menos 2 filamentos." });
+Object.assign(toolTranslations.fr, { addFilament: "Ajouter un filament", removeFilament: "Supprimer le filament", filamentLimit: "Un maximum de 8 filaments est pris en charge.", filamentMinimum: "Au moins 2 filaments sont requis." });
+Object.assign(toolTranslations.de, { addFilament: "Filament hinzufügen", removeFilament: "Filament entfernen", filamentLimit: "Es werden höchstens 8 Filamente unterstützt.", filamentMinimum: "Mindestens 2 Filamente sind erforderlich." });
+Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
 if (!translations[currentLanguage]) currentLanguage = "en";
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), translations[currentLanguage][key] || translations.en[key] || key);
@@ -43,6 +65,7 @@ function applyLanguage(language) {
   uploadForm.querySelector("button[type=submit]").dataset.label = t("analyse");
   $("#export-button").dataset.label = t("validateExport");
   if (state.project) renderPalette();
+  updateEditorControls();
 }
 
 function setMessage(text, kind = "") {
@@ -103,7 +126,7 @@ async function loadLabelPixels(url) {
 
 function analyseInBrowser(file, colourCount) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./browser-engine.worker.js", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./browser-engine.worker.js?v=analysis-2", import.meta.url), { type: "module" });
     worker.addEventListener("message", (event) => {
       worker.terminate();
       if (event.data.ok) resolve(event.data.result);
@@ -225,32 +248,90 @@ function drawPreview() {
   context.beginPath(); context.arc(cx, cy, holeRadius, 0, Math.PI * 2); context.fillStyle = "#f8f8f3"; context.fill();
   context.strokeStyle = "rgba(23,33,28,.6)"; context.lineWidth = 2 * (window.devicePixelRatio || 1); context.stroke();
   state.transform = { left, top, width, height, cx, cy, outerRadius };
+  if (state.brushHover && state.activeTool !== "lug") {
+    const radius = state.activeTool === "fill" ? 9 * (window.devicePixelRatio || 1) : Number($("#brush-size").value) * scale / 2;
+    const target = state.palette.find((item) => item.id === Number($("#recolour-target").value));
+    context.beginPath();
+    context.arc(state.brushHover.x, state.brushHover.y, radius, 0, Math.PI * 2);
+    context.fillStyle = state.activeTool === "remove" ? "rgba(255,255,255,.72)" : state.activeTool === "restore" ? "rgba(25,115,74,.35)" : target?.hex || "rgba(50,90,180,.5)";
+    context.fill();
+    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : "#17211c";
+    context.lineWidth = 2.5 * (window.devicePixelRatio || 1);
+    context.stroke();
+    context.beginPath(); context.arc(state.brushHover.x, state.brushHover.y, 2 * (window.devicePixelRatio || 1), 0, Math.PI * 2); context.fillStyle = "white"; context.fill();
+  }
   updateDimensionSummary();
 }
 
 function renderPalette() {
   const list = $("#palette-list");
   const lugSelect = $("#lug-colour");
+  const recolourSelect = $("#recolour-target");
+  const previousRecolour = recolourSelect.value;
   list.replaceChildren();
   lugSelect.replaceChildren();
+  recolourSelect.replaceChildren();
+  const counts = new Map();
+  if (state.labelPixels) for (let offset = 0; offset < state.labelPixels.length; offset += 4) counts.set(state.labelPixels[offset], (counts.get(state.labelPixels[offset]) || 0) + 1);
+  const foregroundTotal = [...counts.entries()].reduce((sum, [id, count]) => sum + (id ? count : 0), 0);
   state.palette.forEach((item) => {
+    item.area_percent = foregroundTotal ? Math.round((counts.get(item.id) || 0) / foregroundTotal * 10000) / 100 : 0;
     const displayName = `${t("colour")} ${item.id}`;
     const row = document.createElement("div");
     row.className = "palette-item";
-    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${displayName}"><div class="palette-name"><strong>${displayName}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span>`;
+    row.innerHTML = `<input type="color" value="${item.hex}" aria-label="${displayName}"><div class="palette-name"><strong>${displayName}</strong><small>${item.hex}</small></div><span class="palette-area">${item.area_percent}%</span><button class="palette-remove" type="button" title="${t("removeFilament")}" aria-label="${t("removeFilament")} ${displayName}">×</button>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => {
       item.hex = input.value.toUpperCase();
       row.querySelector("small").textContent = item.hex;
       drawPreview();
     });
+    const removeButton = row.querySelector(".palette-remove");
+    if (removeButton) { removeButton.disabled = state.palette.length <= 2; removeButton.addEventListener("click", () => removeFilament(item.id)); }
     list.append(row);
     const option = document.createElement("option");
     option.value = item.id;
     option.textContent = `${displayName} · ${item.hex}`;
     lugSelect.append(option);
+    recolourSelect.append(option.cloneNode(true));
   });
   lugSelect.value = String(state.project.lug_colour_id);
+  recolourSelect.value = previousRecolour || String(state.project.lug_colour_id);
+  setDisabled("#add-filament", state.palette.length >= 8);
+  updateRecolourSwatch();
+}
+
+function paletteSnapshot() { return state.palette.map((item) => ({ ...item })); }
+
+function nextFilamentHex() {
+  const choices = ["#E63946", "#9B5DE5", "#00A896", "#3A86FF", "#F15BB5", "#8AC926", "#6D597A", "#FF006E"];
+  return choices.find((hex) => !state.palette.some((item) => item.hex.toUpperCase() === hex)) || "#888888";
+}
+
+function addFilament() {
+  if (state.palette.length >= 8) return setMessage(t("filamentLimit"), "error");
+  const before = paletteSnapshot();
+  const usedIds = new Set(state.palette.map((item) => item.id));
+  let id = 1; while (usedIds.has(id)) id++;
+  state.palette.push({ id, name: `Colour ${id}`, hex: nextFilamentHex(), area_percent: 0 });
+  state.undoStack.push({ pixels: [], paletteBefore: before, paletteAfter: paletteSnapshot() });
+  state.redoStack = [];
+  renderPalette(); updateEditorControls(); drawPreview();
+}
+
+function removeFilament(id) {
+  if (state.palette.length <= 2) return setMessage(t("filamentMinimum"), "error");
+  const before = paletteSnapshot();
+  const replacement = Number($("#recolour-target").value) === id ? state.palette.find((item) => item.id !== id).id : Number($("#recolour-target").value);
+  const pixels = [];
+  for (let pixel = 0; pixel < state.labelWidth * state.labelHeight; pixel++) if (state.labelPixels[pixel * 4] === id) pixels.push({ pixel, before: id, after: replacement });
+  state.palette = state.palette.filter((item) => item.id !== id);
+  const lugBefore = state.project.lug_colour_id;
+  if (state.project.lug_colour_id === id) state.project.lug_colour_id = replacement;
+  pixels.forEach((change) => { state.labelPixels[change.pixel * 4] = replacement; });
+  state.undoStack.push({ pixels, paletteBefore: before, paletteAfter: paletteSnapshot(), lugBefore, lugAfter: state.project.lug_colour_id });
+  state.redoStack = [];
+  renderPalette(); updateEditorControls(); drawPreview();
 }
 
 function updateDimensionSummary() {
@@ -269,8 +350,11 @@ async function analyseArtwork(event) {
   try {
     const result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
     state.labelPixels = result.labels;
+    state.originalLabelPixels = new Uint8ClampedArray(result.labels);
     state.labelWidth = result.width_px;
     state.labelHeight = result.height_px;
+    state.undoStack = [];
+    state.redoStack = [];
     state.project = result;
     state.palette = result.palette.map((item) => ({ ...item }));
     renderPalette();
@@ -291,9 +375,154 @@ function canvasPoint(event) {
   return { x: (event.clientX - bounds.left) * scaleX, y: (event.clientY - bounds.top) * scaleY };
 }
 
+function updateEditorControls() {
+  document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("active", button.dataset.tool === state.activeTool));
+  setDisabled("#undo-button", state.undoStack.length === 0);
+  setDisabled("#redo-button", state.redoStack.length === 0);
+  setDisabled("#reset-edits", state.undoStack.length === 0);
+  if ($("#edit-status")) $("#edit-status").textContent = state.undoStack.length ? t("editCount", { count: state.undoStack.length }) : t("noEdits");
+  canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none";
+}
+
+function updateRecolourSwatch() {
+  const target = state.palette.find((item) => item.id === Number($("#recolour-target").value));
+  $("#recolour-swatch").style.backgroundColor = target?.hex || "transparent";
+  drawPreview();
+}
+
+function labelPoint(point) {
+  if (!state.transform) return null;
+  const x = Math.floor((point.x - state.transform.left) / state.transform.width * state.labelWidth);
+  const y = Math.floor((point.y - state.transform.top) / state.transform.height * state.labelHeight);
+  return x >= 0 && y >= 0 && x < state.labelWidth && y < state.labelHeight ? { x, y } : null;
+}
+
+function paintAt(point) {
+  const centre = labelPoint(point);
+  if (!centre || !state.activeStroke) return;
+  const radius = Number($("#brush-size").value) / 2;
+  const radius2 = radius * radius;
+  const x0 = Math.max(0, Math.floor(centre.x - radius));
+  const x1 = Math.min(state.labelWidth - 1, Math.ceil(centre.x + radius));
+  const y0 = Math.max(0, Math.floor(centre.y - radius));
+  const y1 = Math.min(state.labelHeight - 1, Math.ceil(centre.y + radius));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if ((x - centre.x) ** 2 + (y - centre.y) ** 2 > radius2) continue;
+    const pixel = y * state.labelWidth + x;
+    const offset = pixel * 4;
+    const next = state.activeTool === "remove" ? 0 : state.activeTool === "restore" ? state.originalLabelPixels[offset] : Number($("#recolour-target").value);
+    const current = state.labelPixels[offset];
+    if (current === next) continue;
+    if (!state.activeStroke.changes.has(pixel)) state.activeStroke.changes.set(pixel, { before: current, after: next });
+    else state.activeStroke.changes.get(pixel).after = next;
+    state.labelPixels[offset] = next;
+  }
+  state.activeStroke.last = centre;
+  drawPreview();
+}
+
+function paintLine(point) {
+  const next = labelPoint(point);
+  const previous = state.activeStroke?.last;
+  if (!next || !previous) return paintAt(point);
+  const steps = Math.max(1, Math.ceil(Math.hypot(next.x - previous.x, next.y - previous.y) / Math.max(1, Number($("#brush-size").value) / 4)));
+  for (let step = 1; step <= steps; step++) {
+    const x = previous.x + (next.x - previous.x) * step / steps;
+    const y = previous.y + (next.y - previous.y) * step / steps;
+    const canvasPoint = { x: state.transform.left + x / state.labelWidth * state.transform.width, y: state.transform.top + y / state.labelHeight * state.transform.height };
+    paintAt(canvasPoint);
+  }
+}
+
+function fillRegion(point) {
+  const start = labelPoint(point);
+  if (!start) return;
+  const startPixel = start.y * state.labelWidth + start.x;
+  const source = state.labelPixels[startPixel * 4];
+  const target = Number($("#recolour-target").value);
+  if (source === target) return;
+  const seen = new Uint8Array(state.labelWidth * state.labelHeight);
+  const queue = new Int32Array(seen.length);
+  const changes = [];
+  let head = 0, tail = 0;
+  seen[startPixel] = 1; queue[tail++] = startPixel;
+  while (head < tail) {
+    const pixel = queue[head++], x = pixel % state.labelWidth;
+    if (state.labelPixels[pixel * 4] !== source) continue;
+    changes.push({ pixel, before: source, after: target });
+    const neighbours = [pixel - state.labelWidth, pixel + state.labelWidth];
+    if (x) neighbours.push(pixel - 1); if (x + 1 < state.labelWidth) neighbours.push(pixel + 1);
+    for (const next of neighbours) if (next >= 0 && next < seen.length && !seen[next] && state.labelPixels[next * 4] === source) { seen[next] = 1; queue[tail++] = next; }
+  }
+  if (!changes.length) return;
+  state.undoStack.push({ pixels: changes });
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  applyHistory({ pixels: changes }, "after");
+}
+
+function finishStroke() {
+  if (!state.activeStroke) return;
+  const changes = [...state.activeStroke.changes.entries()].map(([pixel, values]) => ({ pixel, ...values }));
+  state.activeStroke = null;
+  if (changes.length) {
+    state.undoStack.push({ pixels: changes });
+    if (state.undoStack.length > 50) state.undoStack.shift();
+    state.redoStack = [];
+  }
+  updateEditorControls();
+}
+
+function applyHistory(action, key) {
+  action.pixels.forEach((change) => { state.labelPixels[change.pixel * 4] = change[key]; });
+  const palette = key === "before" ? action.paletteBefore : action.paletteAfter;
+  const lug = key === "before" ? action.lugBefore : action.lugAfter;
+  if (lug) state.project.lug_colour_id = lug;
+  if (palette) { state.palette = palette.map((item) => ({ ...item })); renderPalette(); }
+  drawPreview();
+  updateEditorControls();
+}
+
+function undoEdit() {
+  const action = state.undoStack.pop();
+  if (!action) return;
+  state.redoStack.push(action);
+  applyHistory(action, "before");
+}
+
+function redoEdit() {
+  const action = state.redoStack.pop();
+  if (!action) return;
+  state.undoStack.push(action);
+  applyHistory(action, "after");
+}
+
+function resetEdits() {
+  const changes = [];
+  for (let pixel = 0; pixel < state.labelWidth * state.labelHeight; pixel++) {
+    const offset = pixel * 4;
+    if (state.labelPixels[offset] !== state.originalLabelPixels[offset]) changes.push({ pixel, before: state.labelPixels[offset], after: state.originalLabelPixels[offset] });
+  }
+  if (!changes.length) return;
+  state.undoStack.push({ pixels: changes });
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  applyHistory({ pixels: changes }, "after");
+}
+
 canvas.addEventListener("pointerdown", (event) => {
   if (!state.transform) return;
   const point = canvasPoint(event);
+  if (state.activeTool === "fill") {
+    fillRegion(point);
+    return;
+  }
+  if (state.activeTool !== "lug") {
+    state.activeStroke = { changes: new Map(), last: null };
+    canvas.setPointerCapture(event.pointerId);
+    paintAt(point);
+    return;
+  }
   const distance = Math.hypot(point.x - state.transform.cx, point.y - state.transform.cy);
   if (distance <= state.transform.outerRadius * 1.25) {
     state.draggingLug = true;
@@ -301,13 +530,23 @@ canvas.addEventListener("pointerdown", (event) => {
   }
 });
 canvas.addEventListener("pointermove", (event) => {
-  if (!state.draggingLug) return;
   const point = canvasPoint(event);
+  state.brushHover = point;
+  if (state.activeStroke) {
+    paintLine(point);
+    return;
+  }
+  if (!state.draggingLug) {
+    drawPreview();
+    return;
+  }
   state.lugX = (point.x - state.transform.left) / state.transform.width;
   state.lugY = (point.y - state.transform.top) / state.transform.height;
   drawPreview();
 });
-canvas.addEventListener("pointerup", () => { state.draggingLug = false; });
+canvas.addEventListener("pointerup", () => { state.draggingLug = false; finishStroke(); });
+canvas.addEventListener("pointercancel", finishStroke);
+canvas.addEventListener("pointerleave", () => { if (!state.activeStroke) { state.brushHover = null; drawPreview(); } });
 
 async function exportProject() {
   const button = $("#export-button");
@@ -362,4 +601,21 @@ dropZone.addEventListener("drop", (event) => {
 });
 window.addEventListener("resize", drawPreview);
 $("#language-select").addEventListener("change", (event) => applyLanguage(event.target.value));
+document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => {
+  state.activeTool = button.dataset.tool;
+  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : state.activeTool === "recolour" ? "recolourMode" : state.activeTool === "fill" ? "fillMode" : "lugMode"));
+  updateEditorControls();
+  drawPreview();
+}));
+$("#brush-size").addEventListener("input", (event) => { $("#brush-size-output").textContent = `${event.target.value} px`; drawPreview(); });
+$("#recolour-target").addEventListener("change", updateRecolourSwatch);
+$("#add-filament")?.addEventListener("click", addFilament);
+$("#undo-button").addEventListener("click", undoEdit);
+$("#redo-button").addEventListener("click", redoEdit);
+$("#reset-edits").addEventListener("click", resetEdits);
+window.addEventListener("keydown", (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+  event.preventDefault();
+  if (event.shiftKey) redoEdit(); else undoEdit();
+});
 applyLanguage(currentLanguage);

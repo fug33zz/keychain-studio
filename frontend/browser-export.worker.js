@@ -257,13 +257,15 @@ function nearestArtworkPoint(labels, width, height, mmPerPixel, cx, cy) {
 export function create3mf(labelsRgba, width, height, settings) {
   const labels = new Uint8Array(width * height);
   for (let pixel = 0; pixel < labels.length; pixel++) labels[pixel] = labelsRgba[pixel * 4];
+  const usedLabels = new Set(labels);
+  const activePalette = settings.palette.filter((item) => usedLabels.has(item.id) || item.id === settings.lug_colour_id);
   const mmPerPixel = settings.target_height_mm / height;
-  const rawSections = settings.palette.map((item) => new CrossSection(traceLabelContours(labels, width, height, item.id, mmPerPixel)));
+  const rawSections = activePalette.map((item) => new CrossSection(traceLabelContours(labels, width, height, item.id, mmPerPixel)));
   const character = CrossSection.union(rawSections);
   const inset = character.offset(-settings.edge_border_mm, "Round", 2, 72);
   const rim = inset.isEmpty() ? new CrossSection(character.toPolygons()) : character.subtract(inset);
   const coverage = rawSections.map((section) => section.subtract(rim));
-  const lugIndex = settings.palette.findIndex((item) => item.id === settings.lug_colour_id);
+  const lugIndex = activePalette.findIndex((item) => item.id === settings.lug_colour_id);
   if (lugIndex < 0) throw new Error("The lug colour is not present in the palette");
 
   const holeRadius = settings.hole_diameter_mm / 2;
@@ -290,23 +292,23 @@ export function create3mf(labelsRgba, width, height, settings) {
   const printable = CrossSection.union([character, lugShape]).subtract(hole).simplify(0.12);
 
   const objects = [];
-  for (let index = 0; index < settings.palette.length; index++) {
+  for (let index = 0; index < activePalette.length; index++) {
     const manifold = translatedExtrusion(coverage[index], settings.artwork_thickness_mm);
-    objects.push({ name: `BODY_COLOUR_${String(settings.palette[index].id).padStart(2, "0")}`, material: index, mesh: meshFromManifold(manifold) });
+    objects.push({ name: `BODY_COLOUR_${String(activePalette[index].id).padStart(2, "0")}`, material: index, mesh: meshFromManifold(manifold) });
     manifold.delete();
   }
   const total = settings.artwork_thickness_mm + settings.backing_thickness_mm;
   const backingManifold = translatedExtrusion(printable, settings.backing_thickness_mm, settings.artwork_thickness_mm);
-  objects.push({ name: "BODY_BACKING", material: settings.palette.length, mesh: meshFromManifold(backingManifold) });
+  objects.push({ name: "BODY_BACKING", material: activePalette.length, mesh: meshFromManifold(backingManifold) });
   backingManifold.delete();
   if (settings.lug_thickness_mm > total) {
     const bossRing = boss.subtract(hole).simplify(0.12);
     const reinforcement = translatedExtrusion(bossRing, settings.lug_thickness_mm - total, total);
-    objects.push({ name: "BODY_LUG_REINFORCEMENT", material: settings.palette.length, mesh: meshFromManifold(reinforcement) });
+    objects.push({ name: "BODY_LUG_REINFORCEMENT", material: activePalette.length, mesh: meshFromManifold(reinforcement) });
     reinforcement.delete();
     bossRing.delete();
   }
-  const palette = [...settings.palette, { name: "Backing", hex: settings.backing_hex }];
+  const palette = [...activePalette, { name: "Backing", hex: settings.backing_hex }];
   const model = modelXml(objects, palette);
   const output = zip([
     { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>' },
