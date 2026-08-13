@@ -91,6 +91,8 @@ summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
 .brush-size output { position: absolute; right: 0; top: 0; color: var(--muted); font-size: 11px; }
 .history-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .history-controls button:disabled { opacity: .45; cursor: default; }
+.text-button { width: 100%; margin-top: 9px; padding: 5px; border: 0; color: var(--muted); background: transparent; font-size: 11px; text-decoration: underline; }
+.text-button:disabled { opacity: .4; cursor: default; }
 .edit-status { margin: 10px 0 0; }
 .export-panel { position: sticky; bottom: -28px; margin: 4px -28px -28px; padding: 20px 28px 26px; border-top: 1px solid var(--line); background: rgba(255, 254, 249, .96); backdrop-filter: blur(10px); }
 .dimension-summary { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; }

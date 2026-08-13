@@ -69,6 +69,7 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert 'id="mask-off"' in html
     assert 'id="undo-button"' in html
     assert 'id="redo-button"' in html
+    assert 'id="reset-edits"' in html
     assert "originalLabelPixels: null" in javascript
     assert "changes: new Map()" in javascript
     assert "if (state.undoStack.length > 50)" in javascript
@@ -77,3 +78,5 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert 'state.labelPixels[change.pixel * 4] = change[key]' in javascript
     assert "exportInBrowser(state.labelPixels" in javascript
     assert 'event.key.toLowerCase() !== "z"' in javascript
+    assert "function resetEdits()" in javascript
+    assert 'state.originalLabelPixels[offset]' in javascript

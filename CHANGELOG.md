@@ -25,6 +25,7 @@ Implemented on the V2 development branch:
 - edited label-map integration with preview and 3MF export;
 - multilingual editor-tool labels and status messages.
 - recolour brush for splitting or merging incorrectly quantized regions into a selected filament colour.
+- undoable reset of all artwork corrections back to the original analysis.
 
 ## V1 — 2026-08-13
 
