@@ -1,6 +1,6 @@
 # Product roadmap
 
-## Milestone 1 — local technical MVP
+## V1 — validated standalone release
 
 - Upload PNG, JPEG, or WebP artwork.
 - Separate simple transparent or uniform backgrounds.
@@ -11,7 +11,7 @@
 - Export named STL bodies and standards-based 3MF.
 - Validate gaps, overlaps, dimensions, and watertightness.
 
-## Milestone 2 — artwork correction tools
+## V2 — artwork correction tools
 
 - Merge and split palette regions interactively.
 - Background mask brush and eraser.
@@ -20,7 +20,7 @@
 - Thin-feature visualization and controlled repair.
 - Undo/redo and project persistence.
 
-## Milestone 3 — manufacturing workflow
+## V3 — manufacturing workflow
 
 - Bambu Studio-oriented project export when the format is safely understood.
 - Printer, nozzle, and material presets.
@@ -29,11 +29,11 @@
 - Face-up inspection and face-down production variants.
 - Physical-test feedback attached to project revisions.
 
-## Milestone 4 — browser-only product
+## V4 — advanced browser product
 
-- Move image analysis into a Web Worker.
-- Generate manifold meshes and standards-based 3MF files locally.
-- Establish parity fixtures against the Python reference engine.
+- Maintain image analysis in a Web Worker.
+- Extend browser-local manifold mesh and standards-based 3MF generation.
+- Expand parity fixtures against the Python reference engine.
 - Add browser memory and geometry complexity limits.
 - Deploy immutable static assets with no upload storage.
 

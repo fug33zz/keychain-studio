@@ -2,11 +2,13 @@
 
 Keychain Studio is a local web application for converting flat-colour artwork into configurable, face-down, multibody FDM keychains.
 
+The validated V1 website is available at <https://fug33zz.github.io/keychain-studio/>. See [`docs/current-state.md`](docs/current-state.md) to resume development, [`VERSIONING.md`](VERSIONING.md) for the release policy, and [`CHANGELOG.md`](CHANGELOG.md) for version history.
+
 The repository is intentionally separate from the original bird-keychain prototype. Runtime uploads and manufacturing exports stay under `data/` and are excluded from Git.
 
 ## Status
 
-Early local MVP. It supports deterministic palette reduction and configurable manufacturing geometry. It is not yet suitable for unattended public hosting or arbitrary photographic inputs.
+V1 is a validated standalone browser release. V2 artwork correction tools are under development on a separate branch. The product is designed for flat-colour artwork and is not intended for arbitrary photographic inputs.
 
 ## Repository layout
 
