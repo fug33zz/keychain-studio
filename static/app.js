@@ -41,6 +41,10 @@ const toolTranslations = {
   fr: { maskTools: "Correction de l’illustration", maskHelp: "Peignez pour supprimer les erreurs du fond, restaurer l’analyse d’origine ou attribuer une couleur de filament.", removeBrush: "Supprimer", restoreBrush: "Restaurer", recolourBrush: "Recolorer", moveLug: "Déplacer l’anneau", targetColour: "Couleur de filament cible", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", resetEdits: "Réinitialiser les corrections", noEdits: "Aucune correction pour le moment.", editCount: "{count} action(s) de correction.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", recolourMode: "Pinceau de recoloration actif", lugMode: "Déplacement de l’anneau actif" },
   de: { maskTools: "Motivkorrektur", maskHelp: "Male, um Hintergrundfehler zu entfernen, die ursprüngliche Analyse wiederherzustellen oder eine Filamentfarbe zuzuweisen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", recolourBrush: "Umfärben", moveLug: "Öse bewegen", targetColour: "Zielfilamentfarbe", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", resetEdits: "Alle Korrekturen zurücksetzen", noEdits: "Noch keine Korrekturen.", editCount: "{count} Korrekturschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", recolourMode: "Umfärbepinsel aktiv", lugMode: "Ösenbewegung aktiv" },
 };
+toolTranslations.en.v2Preview = "V2 Preview";
+toolTranslations.es.v2Preview = "Vista previa V2";
+toolTranslations.fr.v2Preview = "Aperçu V2";
+toolTranslations.de.v2Preview = "V2-Vorschau";
 Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
 if (!translations[currentLanguage]) currentLanguage = "en";
