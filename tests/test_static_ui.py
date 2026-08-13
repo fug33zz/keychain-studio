@@ -32,6 +32,9 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     assert "createImageBitmap(file)" in worker
     assert "OffscreenCanvas" in worker
     assert "foregroundMask" in worker
+    assert "isolateArtwork" in worker
+    assert "fillEnclosedBackground" in worker
+    assert "group.pixels.length <= primary.pixels.length * 0.2" in worker
     assert "quantize" in worker
     export_worker = (ROOT / "frontend/browser-export.worker.js").read_text(encoding="utf-8")
     assert "meshGrid" in export_worker

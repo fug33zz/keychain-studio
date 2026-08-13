@@ -26,6 +26,13 @@ The same `dist/` directory can be deployed to Netlify, GitHub Pages, or another 
 
 The repository also includes `.github/workflows/pages.yml`. After GitHub Pages is configured to use **GitHub Actions** as its source, every push to `main` builds and publishes the standalone site automatically.
 
+The Pages artifact contains two isolated builds:
+
+- `/` is built from `main` and remains the validated production release;
+- `/V2/` is built from `agent/v2-artwork-tools` and is an explicitly labelled preview.
+
+Pushes to either branch rebuild both paths, so publishing preview changes cannot replace the production files at the site root.
+
 ## GitHub quality gates
 
 Pull requests run three independent checks:
