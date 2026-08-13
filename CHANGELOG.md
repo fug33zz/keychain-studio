@@ -24,6 +24,7 @@ Implemented on the V2 development branch:
 - Ctrl/Cmd-Z and Ctrl/Cmd-Shift-Z shortcuts;
 - edited label-map integration with preview and 3MF export;
 - multilingual editor-tool labels and status messages.
+- recolour brush for splitting or merging incorrectly quantized regions into a selected filament colour.
 
 ## V1 — 2026-08-13
 

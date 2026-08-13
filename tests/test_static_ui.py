@@ -64,6 +64,8 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
     assert 'id="mask-remove"' in html
     assert 'id="mask-restore"' in html
+    assert 'id="recolour-brush"' in html
+    assert 'id="recolour-target"' in html
     assert 'id="mask-off"' in html
     assert 'id="undo-button"' in html
     assert 'id="redo-button"' in html
@@ -71,6 +73,7 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert "changes: new Map()" in javascript
     assert "if (state.undoStack.length > 50)" in javascript
     assert 'state.labelPixels[offset] = next' in javascript
+    assert 'Number($("#recolour-target").value)' in javascript
     assert 'state.labelPixels[change.pixel * 4] = change[key]' in javascript
     assert "exportInBrowser(state.labelPixels" in javascript
     assert 'event.key.toLowerCase() !== "z"' in javascript

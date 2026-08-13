@@ -36,10 +36,10 @@ const translations = {
   de: { flag: "🇩🇪", status: "Nur im Browser", heroEyebrow: "Vom Motiv zur Fertigungsgeometrie", heroTitle: "Verwandle eine flache Illustration in einen mehrfarbigen Schlüsselanhänger.", heroText: "Farben reduzieren, Öse platzieren, Abmessungen festlegen und ausgerichtete Körper für den mehrfarbigen FDM-Druck exportieren.", stepUpload: "Motiv hochladen", stepColours: "Farben anpassen", stepGeometry: "Geometrie einstellen", stepExport: "Exportieren und prüfen", dropArtwork: "Motiv hier ablegen", fileTypes: "PNG, JPEG oder WebP · bis 15 MB", chooseImage: "Bild auswählen", chooseAnother: "Anderes Bild auswählen", colourCount: "Anfängliche Farbanzahl", analyse: "Motiv analysieren", privacy: "Dein Motiv bleibt in diesem Browser und wird nicht hochgeladen. Die Hintergrundentfernung funktioniert am besten bei transparenten oder einfarbigen Hintergründen.", projectEditor: "Projekteditor", setup: "Schlüsselanhänger einrichten", palette: "Filamentpalette", dimensions: "Abmessungen", artworkHeight: "Motivhöhe", artworkDepth: "Motivstärke", backingDepth: "Rückseitenstärke", lugDepth: "Ösenstärke", matchingEdge: "Passender Rand", keyringLug: "Schlüsselringöse", dragRing: "Ziehe die Öse direkt in der Vorschau.", holeDiameter: "Lochdurchmesser", holeWall: "Wand um das Loch", lugFilament: "Ösenfilament", estimatedBody: "Geschätzter Körper", validateExport: "Prüfen und exportieren", downloadHelp: "Lädt eine Mehrkörper-3MF zur Prüfung im Slicer herunter.", frontArtwork: "Vorderes Motiv", dragLug: "Ziehe die Öse an die gewünschte Position", faceDown: "Fertigungsansicht mit Sichtseite nach unten", colour: "Farbe", ready: "Bereit zur Analyse", analysing: "Analyse läuft…", building: "Geometrie wird erstellt…", constructing: "Gemeinsame Grenzen werden erstellt und Netze geprüft…", selectImage: "Bitte wähle ein PNG-, JPEG- oder WebP-Bild.", exportDone: "3MF in {time} ms heruntergeladen: {bodies} Körper und {triangles} Dreiecke. Vor dem Drucken im Slicer prüfen." },
 };
 const toolTranslations = {
-  en: { maskTools: "Background cleanup", maskHelp: "Paint on the preview to remove background mistakes or restore the original analysed artwork.", removeBrush: "Remove", restoreBrush: "Restore", moveLug: "Move lug", brushSize: "Brush size", undo: "Undo", redo: "Redo", noEdits: "No cleanup edits yet.", editCount: "{count} cleanup action(s).", removeMode: "Remove brush active", restoreMode: "Restore brush active", lugMode: "Lug movement active" },
-  es: { maskTools: "Limpieza del fondo", maskHelp: "Pinta sobre la vista previa para eliminar errores del fondo o restaurar el diseño analizado original.", removeBrush: "Eliminar", restoreBrush: "Restaurar", moveLug: "Mover anilla", brushSize: "Tamaño del pincel", undo: "Deshacer", redo: "Rehacer", noEdits: "Aún no hay retoques.", editCount: "{count} acción(es) de retoque.", removeMode: "Pincel de eliminación activo", restoreMode: "Pincel de restauración activo", lugMode: "Movimiento de anilla activo" },
-  fr: { maskTools: "Nettoyage du fond", maskHelp: "Peignez sur l’aperçu pour supprimer les erreurs du fond ou restaurer l’illustration analysée d’origine.", removeBrush: "Supprimer", restoreBrush: "Restaurer", moveLug: "Déplacer l’anneau", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", noEdits: "Aucune retouche pour le moment.", editCount: "{count} action(s) de retouche.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", lugMode: "Déplacement de l’anneau actif" },
-  de: { maskTools: "Hintergrund bereinigen", maskHelp: "Male in der Vorschau, um Hintergrundfehler zu entfernen oder das ursprünglich analysierte Motiv wiederherzustellen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", moveLug: "Öse bewegen", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", noEdits: "Noch keine Bereinigungen.", editCount: "{count} Bereinigungsschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", lugMode: "Ösenbewegung aktiv" },
+  en: { maskTools: "Artwork correction", maskHelp: "Paint to remove background mistakes, restore the original analysis, or assign a filament colour.", removeBrush: "Remove", restoreBrush: "Restore", recolourBrush: "Recolour", moveLug: "Move lug", targetColour: "Target filament colour", brushSize: "Brush size", undo: "Undo", redo: "Redo", noEdits: "No correction edits yet.", editCount: "{count} correction action(s).", removeMode: "Remove brush active", restoreMode: "Restore brush active", recolourMode: "Recolour brush active", lugMode: "Lug movement active" },
+  es: { maskTools: "Corrección del diseño", maskHelp: "Pinta para eliminar errores del fondo, restaurar el análisis original o asignar un color de filamento.", removeBrush: "Eliminar", restoreBrush: "Restaurar", recolourBrush: "Recolorear", moveLug: "Mover anilla", targetColour: "Color de filamento objetivo", brushSize: "Tamaño del pincel", undo: "Deshacer", redo: "Rehacer", noEdits: "Aún no hay correcciones.", editCount: "{count} acción(es) de corrección.", removeMode: "Pincel de eliminación activo", restoreMode: "Pincel de restauración activo", recolourMode: "Pincel de recoloreado activo", lugMode: "Movimiento de anilla activo" },
+  fr: { maskTools: "Correction de l’illustration", maskHelp: "Peignez pour supprimer les erreurs du fond, restaurer l’analyse d’origine ou attribuer une couleur de filament.", removeBrush: "Supprimer", restoreBrush: "Restaurer", recolourBrush: "Recolorer", moveLug: "Déplacer l’anneau", targetColour: "Couleur de filament cible", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", noEdits: "Aucune correction pour le moment.", editCount: "{count} action(s) de correction.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", recolourMode: "Pinceau de recoloration actif", lugMode: "Déplacement de l’anneau actif" },
+  de: { maskTools: "Motivkorrektur", maskHelp: "Male, um Hintergrundfehler zu entfernen, die ursprüngliche Analyse wiederherzustellen oder eine Filamentfarbe zuzuweisen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", recolourBrush: "Umfärben", moveLug: "Öse bewegen", targetColour: "Zielfilamentfarbe", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", noEdits: "Noch keine Korrekturen.", editCount: "{count} Korrekturschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", recolourMode: "Umfärbepinsel aktiv", lugMode: "Ösenbewegung aktiv" },
 };
 Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
@@ -243,9 +243,9 @@ function drawPreview() {
     const radius = Number($("#brush-size").value) * scale / 2;
     context.beginPath();
     context.arc(state.brushHover.x, state.brushHover.y, radius, 0, Math.PI * 2);
-    context.fillStyle = state.activeTool === "remove" ? "rgba(165,46,46,.16)" : "rgba(25,115,74,.16)";
+    context.fillStyle = state.activeTool === "remove" ? "rgba(165,46,46,.16)" : state.activeTool === "recolour" ? "rgba(50,90,180,.16)" : "rgba(25,115,74,.16)";
     context.fill();
-    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : "#19734a";
+    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : state.activeTool === "recolour" ? "#325ab4" : "#19734a";
     context.lineWidth = 2 * (window.devicePixelRatio || 1);
     context.stroke();
   }
@@ -255,8 +255,11 @@ function drawPreview() {
 function renderPalette() {
   const list = $("#palette-list");
   const lugSelect = $("#lug-colour");
+  const recolourSelect = $("#recolour-target");
+  const previousRecolour = recolourSelect.value;
   list.replaceChildren();
   lugSelect.replaceChildren();
+  recolourSelect.replaceChildren();
   state.palette.forEach((item) => {
     const displayName = `${t("colour")} ${item.id}`;
     const row = document.createElement("div");
@@ -273,8 +276,10 @@ function renderPalette() {
     option.value = item.id;
     option.textContent = `${displayName} · ${item.hex}`;
     lugSelect.append(option);
+    recolourSelect.append(option.cloneNode(true));
   });
   lugSelect.value = String(state.project.lug_colour_id);
+  recolourSelect.value = previousRecolour || String(state.project.lug_colour_id);
 }
 
 function updateDimensionSummary() {
@@ -346,7 +351,7 @@ function paintAt(point) {
     if ((x - centre.x) ** 2 + (y - centre.y) ** 2 > radius2) continue;
     const pixel = y * state.labelWidth + x;
     const offset = pixel * 4;
-    const next = state.activeTool === "remove" ? 0 : state.originalLabelPixels[offset];
+    const next = state.activeTool === "remove" ? 0 : state.activeTool === "restore" ? state.originalLabelPixels[offset] : Number($("#recolour-target").value);
     const current = state.labelPixels[offset];
     if (current === next) continue;
     if (!state.activeStroke.changes.has(pixel)) state.activeStroke.changes.set(pixel, { before: current, after: next });
@@ -488,7 +493,7 @@ window.addEventListener("resize", drawPreview);
 $("#language-select").addEventListener("change", (event) => applyLanguage(event.target.value));
 document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => {
   state.activeTool = button.dataset.tool;
-  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : "lugMode"));
+  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : state.activeTool === "recolour" ? "recolourMode" : "lugMode"));
   updateEditorControls();
   drawPreview();
 }));
