@@ -6,7 +6,7 @@ Last updated: 2026-08-13
 
 The validated production baseline is V1 at tag `v1.0.0` and commit `07a47ee`. It is deployed at <https://fug33zz.github.io/keychain-studio/>. Do not develop new features directly on that tag or overwrite it.
 
-Active development is V2 on branch `agent/v2-artwork-tools`. Its goal is to add browser-local artwork correction tools while preserving the validated geometry/export behavior from V1. The first slice—compact editor history plus background remove/restore brushes—is implemented and awaiting hosted interaction validation.
+Active development is V2 on branch `agent/v2-artwork-tools`. Its goal is to add browser-local artwork correction tools while preserving the validated geometry/export behavior from V1. The first toolkit—compact editor history, background remove/restore, recolouring, and undoable reset—is implemented and awaiting hosted interaction validation.
 
 ## Confirmed decisions
 
@@ -21,15 +21,13 @@ Active development is V2 on branch `agent/v2-artwork-tools`. Its goal is to add 
 
 ## V2 implementation order
 
-1. Validate the implemented editor history and adjustable remove/restore brushes in a hosted browser preview.
-2. Add selection and merge for palette regions.
-3. Add an eyedropper-driven region reassignment brush for correcting quantization mistakes.
-4. Add preserve/delete controls for connected islands.
-5. Add a thin-feature diagnostic overlay and constrained repair.
-6. Add regression fixtures for every edit operation and ensure export consumes the edited label map.
-7. Run the full release checklist in `VERSIONING.md` before promoting V2.
+1. Validate the implemented history, adjustable brushes, recolouring, and reset in a hosted browser preview.
+2. Add preserve/delete controls for connected islands.
+3. Add a thin-feature diagnostic overlay and constrained repair.
+4. Add browser-level interaction fixtures for edit operations.
+5. Run the full release checklist in `VERSIONING.md` before promoting V2.
 
-The first engineering slice is complete. It records only changed label pixels per stroke, caps history at 50 actions, restores from the untouched analysed label map, and passes the edited map directly to preview and export without altering manufacturing geometry code.
+The first engineering toolkit is complete. It records only changed label pixels per stroke, caps history at 50 actions, restores from the untouched analysed label map, supports assignment to any chosen palette label, and passes the edited map directly to preview and export without altering manufacturing geometry code.
 
 ## Local commands
 
