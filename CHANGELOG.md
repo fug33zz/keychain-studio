@@ -15,6 +15,16 @@ Planned capabilities:
 - undo and redo for editing actions;
 - browser-local project session state only, with no accounts or server storage.
 
+Implemented on the V2 development branch:
+
+- background removal brush;
+- restoration brush backed by the untouched analysis result;
+- interpolated pointer strokes for mouse, pen, and touch;
+- compact pixel-delta undo/redo history capped at 50 actions;
+- Ctrl/Cmd-Z and Ctrl/Cmd-Shift-Z shortcuts;
+- edited label-map integration with preview and 3MF export;
+- multilingual editor-tool labels and status messages.
+
 ## V1 — 2026-08-13
 
 - Published as immutable tag `v1.0.0`.

@@ -82,6 +82,15 @@ summary { margin-bottom: 16px; cursor: pointer; font-weight: 800; }
 .palette-name strong, .palette-name small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .palette-name small { color: var(--muted); font-size: 11px; }
 .palette-area { color: var(--muted); font-size: 11px; }
+.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.tool-button { min-height: 38px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tool-button.active { border-color: var(--green); color: white; background: var(--green); }
+.brush-size { position: relative; margin-top: 14px; }
+.brush-size input { padding: 0; accent-color: var(--green); }
+.brush-size output { position: absolute; right: 0; top: 0; color: var(--muted); font-size: 11px; }
+.history-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.history-controls button:disabled { opacity: .45; cursor: default; }
+.edit-status { margin: 10px 0 0; }
 .export-panel { position: sticky; bottom: -28px; margin: 4px -28px -28px; padding: 20px 28px 26px; border-top: 1px solid var(--line); background: rgba(255, 254, 249, .96); backdrop-filter: blur(10px); }
 .dimension-summary { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; }
 .dimension-summary span { color: var(--muted); }

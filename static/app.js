@@ -2,12 +2,18 @@ const state = {
   project: null,
   palette: [],
   labelPixels: null,
+  originalLabelPixels: null,
   labelWidth: 0,
   labelHeight: 0,
   lugX: 0.22,
   lugY: 0.04,
   draggingLug: false,
   transform: null,
+  activeTool: "remove",
+  brushHover: null,
+  activeStroke: null,
+  undoStack: [],
+  redoStack: [],
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -29,6 +35,13 @@ const translations = {
   fr: { flag: "🇫🇷", status: "Dans le navigateur", heroEyebrow: "De l’illustration à la géométrie de fabrication", heroTitle: "Transformez une illustration plane en porte-clés multicolore.", heroText: "Réduisez les couleurs, placez l’anneau, réglez les dimensions et exportez des corps alignés pour l’impression FDM multicolore.", stepUpload: "Importer l’image", stepColours: "Ajuster les couleurs", stepGeometry: "Configurer la géométrie", stepExport: "Exporter et valider", dropArtwork: "Déposez l’image ici", fileTypes: "PNG, JPEG ou WebP · jusqu’à 15 Mo", chooseImage: "Choisir une image", chooseAnother: "Choisir une autre image", colourCount: "Nombre initial de couleurs", analyse: "Analyser l’image", privacy: "Votre image reste dans ce navigateur et n’est pas envoyée. La suppression du fond fonctionne mieux avec un fond transparent ou uniforme.", projectEditor: "Éditeur de projet", setup: "Configuration du porte-clés", palette: "Palette de filaments", dimensions: "Dimensions", artworkHeight: "Hauteur de l’image", artworkDepth: "Épaisseur de l’image", backingDepth: "Épaisseur du dos", lugDepth: "Épaisseur de l’anneau", matchingEdge: "Bord assorti", keyringLug: "Anneau du porte-clés", dragRing: "Faites glisser l’anneau dans l’aperçu.", holeDiameter: "Diamètre du trou", holeWall: "Paroi autour du trou", lugFilament: "Filament de l’anneau", estimatedBody: "Corps estimé", validateExport: "Valider et exporter", downloadHelp: "Télécharge un fichier 3MF multicorps à inspecter dans le trancheur.", frontArtwork: "Illustration avant", dragLug: "Faites glisser l’anneau pour le repositionner", faceDown: "Vue de fabrication face contre plateau", colour: "Couleur", ready: "Prêt à analyser", analysing: "Analyse…", building: "Création de la géométrie…", constructing: "Construction des limites partagées et validation des maillages…", selectImage: "Choisissez une image PNG, JPEG ou WebP.", exportDone: "3MF téléchargé en {time} ms : {bodies} corps et {triangles} triangles. Inspectez-le dans le trancheur avant impression." },
   de: { flag: "🇩🇪", status: "Nur im Browser", heroEyebrow: "Vom Motiv zur Fertigungsgeometrie", heroTitle: "Verwandle eine flache Illustration in einen mehrfarbigen Schlüsselanhänger.", heroText: "Farben reduzieren, Öse platzieren, Abmessungen festlegen und ausgerichtete Körper für den mehrfarbigen FDM-Druck exportieren.", stepUpload: "Motiv hochladen", stepColours: "Farben anpassen", stepGeometry: "Geometrie einstellen", stepExport: "Exportieren und prüfen", dropArtwork: "Motiv hier ablegen", fileTypes: "PNG, JPEG oder WebP · bis 15 MB", chooseImage: "Bild auswählen", chooseAnother: "Anderes Bild auswählen", colourCount: "Anfängliche Farbanzahl", analyse: "Motiv analysieren", privacy: "Dein Motiv bleibt in diesem Browser und wird nicht hochgeladen. Die Hintergrundentfernung funktioniert am besten bei transparenten oder einfarbigen Hintergründen.", projectEditor: "Projekteditor", setup: "Schlüsselanhänger einrichten", palette: "Filamentpalette", dimensions: "Abmessungen", artworkHeight: "Motivhöhe", artworkDepth: "Motivstärke", backingDepth: "Rückseitenstärke", lugDepth: "Ösenstärke", matchingEdge: "Passender Rand", keyringLug: "Schlüsselringöse", dragRing: "Ziehe die Öse direkt in der Vorschau.", holeDiameter: "Lochdurchmesser", holeWall: "Wand um das Loch", lugFilament: "Ösenfilament", estimatedBody: "Geschätzter Körper", validateExport: "Prüfen und exportieren", downloadHelp: "Lädt eine Mehrkörper-3MF zur Prüfung im Slicer herunter.", frontArtwork: "Vorderes Motiv", dragLug: "Ziehe die Öse an die gewünschte Position", faceDown: "Fertigungsansicht mit Sichtseite nach unten", colour: "Farbe", ready: "Bereit zur Analyse", analysing: "Analyse läuft…", building: "Geometrie wird erstellt…", constructing: "Gemeinsame Grenzen werden erstellt und Netze geprüft…", selectImage: "Bitte wähle ein PNG-, JPEG- oder WebP-Bild.", exportDone: "3MF in {time} ms heruntergeladen: {bodies} Körper und {triangles} Dreiecke. Vor dem Drucken im Slicer prüfen." },
 };
+const toolTranslations = {
+  en: { maskTools: "Background cleanup", maskHelp: "Paint on the preview to remove background mistakes or restore the original analysed artwork.", removeBrush: "Remove", restoreBrush: "Restore", moveLug: "Move lug", brushSize: "Brush size", undo: "Undo", redo: "Redo", noEdits: "No cleanup edits yet.", editCount: "{count} cleanup action(s).", removeMode: "Remove brush active", restoreMode: "Restore brush active", lugMode: "Lug movement active" },
+  es: { maskTools: "Limpieza del fondo", maskHelp: "Pinta sobre la vista previa para eliminar errores del fondo o restaurar el diseño analizado original.", removeBrush: "Eliminar", restoreBrush: "Restaurar", moveLug: "Mover anilla", brushSize: "Tamaño del pincel", undo: "Deshacer", redo: "Rehacer", noEdits: "Aún no hay retoques.", editCount: "{count} acción(es) de retoque.", removeMode: "Pincel de eliminación activo", restoreMode: "Pincel de restauración activo", lugMode: "Movimiento de anilla activo" },
+  fr: { maskTools: "Nettoyage du fond", maskHelp: "Peignez sur l’aperçu pour supprimer les erreurs du fond ou restaurer l’illustration analysée d’origine.", removeBrush: "Supprimer", restoreBrush: "Restaurer", moveLug: "Déplacer l’anneau", brushSize: "Taille du pinceau", undo: "Annuler", redo: "Rétablir", noEdits: "Aucune retouche pour le moment.", editCount: "{count} action(s) de retouche.", removeMode: "Pinceau de suppression actif", restoreMode: "Pinceau de restauration actif", lugMode: "Déplacement de l’anneau actif" },
+  de: { maskTools: "Hintergrund bereinigen", maskHelp: "Male in der Vorschau, um Hintergrundfehler zu entfernen oder das ursprünglich analysierte Motiv wiederherzustellen.", removeBrush: "Entfernen", restoreBrush: "Wiederherstellen", moveLug: "Öse bewegen", brushSize: "Pinselgröße", undo: "Rückgängig", redo: "Wiederholen", noEdits: "Noch keine Bereinigungen.", editCount: "{count} Bereinigungsschritt(e).", removeMode: "Entfernungspinsel aktiv", restoreMode: "Wiederherstellungspinsel aktiv", lugMode: "Ösenbewegung aktiv" },
+};
+Object.keys(toolTranslations).forEach((language) => Object.assign(translations[language], toolTranslations[language]));
 let currentLanguage = localStorage.getItem("keychain-language") || (navigator.language || "en").slice(0, 2);
 if (!translations[currentLanguage]) currentLanguage = "en";
 const t = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), translations[currentLanguage][key] || translations.en[key] || key);
@@ -43,6 +56,7 @@ function applyLanguage(language) {
   uploadForm.querySelector("button[type=submit]").dataset.label = t("analyse");
   $("#export-button").dataset.label = t("validateExport");
   if (state.project) renderPalette();
+  updateEditorControls();
 }
 
 function setMessage(text, kind = "") {
@@ -225,6 +239,16 @@ function drawPreview() {
   context.beginPath(); context.arc(cx, cy, holeRadius, 0, Math.PI * 2); context.fillStyle = "#f8f8f3"; context.fill();
   context.strokeStyle = "rgba(23,33,28,.6)"; context.lineWidth = 2 * (window.devicePixelRatio || 1); context.stroke();
   state.transform = { left, top, width, height, cx, cy, outerRadius };
+  if (state.brushHover && state.activeTool !== "lug") {
+    const radius = Number($("#brush-size").value) * scale / 2;
+    context.beginPath();
+    context.arc(state.brushHover.x, state.brushHover.y, radius, 0, Math.PI * 2);
+    context.fillStyle = state.activeTool === "remove" ? "rgba(165,46,46,.16)" : "rgba(25,115,74,.16)";
+    context.fill();
+    context.strokeStyle = state.activeTool === "remove" ? "#a52e2e" : "#19734a";
+    context.lineWidth = 2 * (window.devicePixelRatio || 1);
+    context.stroke();
+  }
   updateDimensionSummary();
 }
 
@@ -269,8 +293,11 @@ async function analyseArtwork(event) {
   try {
     const result = await analyseInBrowser(fileInput.files[0], Number($("#colour-count").value));
     state.labelPixels = result.labels;
+    state.originalLabelPixels = new Uint8ClampedArray(result.labels);
     state.labelWidth = result.width_px;
     state.labelHeight = result.height_px;
+    state.undoStack = [];
+    state.redoStack = [];
     state.project = result;
     state.palette = result.palette.map((item) => ({ ...item }));
     renderPalette();
@@ -291,9 +318,99 @@ function canvasPoint(event) {
   return { x: (event.clientX - bounds.left) * scaleX, y: (event.clientY - bounds.top) * scaleY };
 }
 
+function updateEditorControls() {
+  document.querySelectorAll("[data-tool]").forEach((button) => button.classList.toggle("active", button.dataset.tool === state.activeTool));
+  $("#undo-button").disabled = state.undoStack.length === 0;
+  $("#redo-button").disabled = state.redoStack.length === 0;
+  if ($("#edit-status")) $("#edit-status").textContent = state.undoStack.length ? t("editCount", { count: state.undoStack.length }) : t("noEdits");
+  canvas.style.cursor = state.activeTool === "lug" ? "grab" : "crosshair";
+}
+
+function labelPoint(point) {
+  if (!state.transform) return null;
+  const x = Math.floor((point.x - state.transform.left) / state.transform.width * state.labelWidth);
+  const y = Math.floor((point.y - state.transform.top) / state.transform.height * state.labelHeight);
+  return x >= 0 && y >= 0 && x < state.labelWidth && y < state.labelHeight ? { x, y } : null;
+}
+
+function paintAt(point) {
+  const centre = labelPoint(point);
+  if (!centre || !state.activeStroke) return;
+  const radius = Number($("#brush-size").value) / 2;
+  const radius2 = radius * radius;
+  const x0 = Math.max(0, Math.floor(centre.x - radius));
+  const x1 = Math.min(state.labelWidth - 1, Math.ceil(centre.x + radius));
+  const y0 = Math.max(0, Math.floor(centre.y - radius));
+  const y1 = Math.min(state.labelHeight - 1, Math.ceil(centre.y + radius));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if ((x - centre.x) ** 2 + (y - centre.y) ** 2 > radius2) continue;
+    const pixel = y * state.labelWidth + x;
+    const offset = pixel * 4;
+    const next = state.activeTool === "remove" ? 0 : state.originalLabelPixels[offset];
+    const current = state.labelPixels[offset];
+    if (current === next) continue;
+    if (!state.activeStroke.changes.has(pixel)) state.activeStroke.changes.set(pixel, { before: current, after: next });
+    else state.activeStroke.changes.get(pixel).after = next;
+    state.labelPixels[offset] = next;
+  }
+  state.activeStroke.last = centre;
+  drawPreview();
+}
+
+function paintLine(point) {
+  const next = labelPoint(point);
+  const previous = state.activeStroke?.last;
+  if (!next || !previous) return paintAt(point);
+  const steps = Math.max(1, Math.ceil(Math.hypot(next.x - previous.x, next.y - previous.y) / Math.max(1, Number($("#brush-size").value) / 4)));
+  for (let step = 1; step <= steps; step++) {
+    const x = previous.x + (next.x - previous.x) * step / steps;
+    const y = previous.y + (next.y - previous.y) * step / steps;
+    const canvasPoint = { x: state.transform.left + x / state.labelWidth * state.transform.width, y: state.transform.top + y / state.labelHeight * state.transform.height };
+    paintAt(canvasPoint);
+  }
+}
+
+function finishStroke() {
+  if (!state.activeStroke) return;
+  const changes = [...state.activeStroke.changes.entries()].map(([pixel, values]) => ({ pixel, ...values }));
+  state.activeStroke = null;
+  if (changes.length) {
+    state.undoStack.push(changes);
+    if (state.undoStack.length > 50) state.undoStack.shift();
+    state.redoStack = [];
+  }
+  updateEditorControls();
+}
+
+function applyHistory(changes, key) {
+  changes.forEach((change) => { state.labelPixels[change.pixel * 4] = change[key]; });
+  drawPreview();
+  updateEditorControls();
+}
+
+function undoEdit() {
+  const changes = state.undoStack.pop();
+  if (!changes) return;
+  state.redoStack.push(changes);
+  applyHistory(changes, "before");
+}
+
+function redoEdit() {
+  const changes = state.redoStack.pop();
+  if (!changes) return;
+  state.undoStack.push(changes);
+  applyHistory(changes, "after");
+}
+
 canvas.addEventListener("pointerdown", (event) => {
   if (!state.transform) return;
   const point = canvasPoint(event);
+  if (state.activeTool !== "lug") {
+    state.activeStroke = { changes: new Map(), last: null };
+    canvas.setPointerCapture(event.pointerId);
+    paintAt(point);
+    return;
+  }
   const distance = Math.hypot(point.x - state.transform.cx, point.y - state.transform.cy);
   if (distance <= state.transform.outerRadius * 1.25) {
     state.draggingLug = true;
@@ -301,13 +418,20 @@ canvas.addEventListener("pointerdown", (event) => {
   }
 });
 canvas.addEventListener("pointermove", (event) => {
-  if (!state.draggingLug) return;
   const point = canvasPoint(event);
+  state.brushHover = point;
+  if (state.activeStroke) {
+    paintLine(point);
+    return;
+  }
+  if (!state.draggingLug) return;
   state.lugX = (point.x - state.transform.left) / state.transform.width;
   state.lugY = (point.y - state.transform.top) / state.transform.height;
   drawPreview();
 });
-canvas.addEventListener("pointerup", () => { state.draggingLug = false; });
+canvas.addEventListener("pointerup", () => { state.draggingLug = false; finishStroke(); });
+canvas.addEventListener("pointercancel", finishStroke);
+canvas.addEventListener("pointerleave", () => { if (!state.activeStroke) { state.brushHover = null; drawPreview(); } });
 
 async function exportProject() {
   const button = $("#export-button");
@@ -362,4 +486,18 @@ dropZone.addEventListener("drop", (event) => {
 });
 window.addEventListener("resize", drawPreview);
 $("#language-select").addEventListener("change", (event) => applyLanguage(event.target.value));
+document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => {
+  state.activeTool = button.dataset.tool;
+  setMessage(t(state.activeTool === "remove" ? "removeMode" : state.activeTool === "restore" ? "restoreMode" : "lugMode"));
+  updateEditorControls();
+  drawPreview();
+}));
+$("#brush-size").addEventListener("input", (event) => { $("#brush-size-output").textContent = `${event.target.value} px`; drawPreview(); });
+$("#undo-button").addEventListener("click", undoEdit);
+$("#redo-button").addEventListener("click", redoEdit);
+window.addEventListener("keydown", (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+  event.preventDefault();
+  if (event.shiftKey) redoEdit(); else undoEdit();
+});
 applyLanguage(currentLanguage);

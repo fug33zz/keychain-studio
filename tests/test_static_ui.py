@@ -57,3 +57,20 @@ def test_language_picker_supports_four_persistent_languages() -> None:
     assert 'document.documentElement.lang = currentLanguage' in javascript
     assert 'data-i18n="heroTitle"' in html
     assert ".language-picker" in styles
+
+
+def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    assert 'id="mask-remove"' in html
+    assert 'id="mask-restore"' in html
+    assert 'id="mask-off"' in html
+    assert 'id="undo-button"' in html
+    assert 'id="redo-button"' in html
+    assert "originalLabelPixels: null" in javascript
+    assert "changes: new Map()" in javascript
+    assert "if (state.undoStack.length > 50)" in javascript
+    assert 'state.labelPixels[offset] = next' in javascript
+    assert 'state.labelPixels[change.pixel * 4] = change[key]' in javascript
+    assert "exportInBrowser(state.labelPixels" in javascript
+    assert 'event.key.toLowerCase() !== "z"' in javascript

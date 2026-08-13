@@ -86,6 +86,22 @@
         </details>
 
         <details open>
+          <summary data-i18n="maskTools">Background cleanup</summary>
+          <p class="hint" data-i18n="maskHelp">Paint on the preview to remove background mistakes or restore the original analysed artwork.</p>
+          <div class="tool-grid" role="group" aria-label="Background cleanup tools">
+            <button id="mask-remove" class="tool-button active" type="button" data-tool="remove" data-i18n="removeBrush">Remove</button>
+            <button id="mask-restore" class="tool-button" type="button" data-tool="restore" data-i18n="restoreBrush">Restore</button>
+            <button id="mask-off" class="tool-button" type="button" data-tool="lug" data-i18n="moveLug">Move lug</button>
+          </div>
+          <label class="field brush-size"><span data-i18n="brushSize">Brush size</span><input id="brush-size" type="range" min="2" max="80" step="1" value="18"><output id="brush-size-output">18 px</output></label>
+          <div class="history-controls">
+            <button id="undo-button" class="secondary" type="button" disabled data-i18n="undo">Undo</button>
+            <button id="redo-button" class="secondary" type="button" disabled data-i18n="redo">Redo</button>
+          </div>
+          <p id="edit-status" class="hint edit-status" data-i18n="noEdits">No cleanup edits yet.</p>
+        </details>
+
+        <details open>
           <summary data-i18n="dimensions">Dimensions</summary>
           <div class="field-grid">
             <label class="field"><span><i data-i18n="artworkHeight">Artwork height</i> <b>mm</b></span><input id="target-height" type="number" min="20" max="200" step="1" value="62"></label>
