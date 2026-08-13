@@ -42,3 +42,18 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     assert "traceLabelContours" in export_worker
     assert "new CrossSection" in export_worker
     assert ".simplify(0.12)" in export_worker
+
+
+def test_language_picker_supports_four_persistent_languages() -> None:
+    html = (ROOT / "static/index.html").read_text(encoding="utf-8")
+    javascript = (ROOT / "static/app.js").read_text(encoding="utf-8")
+    styles = (ROOT / "static/styles.css").read_text(encoding="utf-8")
+    assert 'id="language-select"' in html
+    for language in ("en", "es", "fr", "de"):
+        assert f'<option value="{language}">' in html
+        assert f"  {language}: {{" in javascript
+    assert 'localStorage.getItem("keychain-language")' in javascript
+    assert 'localStorage.setItem("keychain-language", currentLanguage)' in javascript
+    assert 'document.documentElement.lang = currentLanguage' in javascript
+    assert 'data-i18n="heroTitle"' in html
+    assert ".language-picker" in styles
