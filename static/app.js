@@ -487,7 +487,10 @@ canvas.addEventListener("pointermove", (event) => {
     paintLine(point);
     return;
   }
-  if (!state.draggingLug) return;
+  if (!state.draggingLug) {
+    drawPreview();
+    return;
+  }
   state.lugX = (point.x - state.transform.left) / state.transform.width;
   state.lugY = (point.y - state.transform.top) / state.transform.height;
   drawPreview();

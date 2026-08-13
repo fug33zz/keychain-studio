@@ -26,7 +26,7 @@ def test_browser_engine_is_the_standalone_runtime() -> None:
     assert 'browserBuild = "vector-4"' in javascript
     assert 'new URL(`./browser-export.worker.js?v=${browserBuild}`, import.meta.url)' in javascript
     assert "exporter.create3mf" in javascript
-    assert 'src="./app.js?v=v2-tools-2"' in html
+    assert 'src="./app.js?v=v2-tools-3"' in html
     assert 'href="./styles.css"' in html
     assert "is not uploaded" in html
     assert "createImageBitmap(file)" in worker
@@ -83,6 +83,7 @@ def test_v2_mask_editor_has_compact_history_and_export_integration() -> None:
     assert "function fillRegion(point)" in javascript
     assert "state.activeTool === \"fill\"" in javascript
     assert 'canvas.style.cursor = state.activeTool === "lug" ? "grab" : "none"' in javascript
+    assert 'if (!state.draggingLug) {\n    drawPreview();' in javascript
     assert 'state.labelPixels[change.pixel * 4] = change[key]' in javascript
     assert "exportInBrowser(state.labelPixels" in javascript
     assert 'event.key.toLowerCase() !== "z"' in javascript
