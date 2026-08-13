@@ -2,7 +2,7 @@ name: Deploy standalone website
 
 on:
   push:
-    branches: [main]
+    branches: [main, agent/v2-artwork-tools]
   workflow_dispatch:
 
 permissions:
@@ -21,17 +21,37 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out production V1
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+      - name: Check out V2 preview
+        uses: actions/checkout@v4
+        with:
+          ref: agent/v2-artwork-tools
+          path: v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build:browser
+          cache-dependency-path: |
+            production/package-lock.json
+            v2/package-lock.json
+      - name: Build production V1
+        working-directory: production
+        run: npm ci && npm run build:browser
+      - name: Build V2 preview
+        working-directory: v2
+        run: npm ci && npm run build:browser
+      - name: Add V2 under the production site
+        run: |
+          mkdir -p production/dist/V2
+          cp -R v2/dist/. production/dist/V2/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: production/dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
